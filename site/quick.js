@@ -226,6 +226,7 @@ function quickPage() {
    )
    .join("")}
  ${btn("Очистить стресс", "c.stress=[[],[]];save();render()")}
+ ${c.kind === "monster" ? consequences() : ""}
  </section><section><h2>Итоговые навыки</h2>
  <p>Морфология уже учтена. Кнопка 4dF открывает действие с выбранным навыком.</p>
  ${ids

@@ -196,6 +196,11 @@ function btn(title, fn, cls = "") {
     '<button class="' + cls + '" onclick="' + fn + '">' + title + "</button>"
   );
 }
+function consequences() {
+  return "<h3>Последствия</h3>" + ["Лёгкое −2", "Среднее −4", "Тяжёлое −6"]
+    .map((title, i) => field(title, "wounds." + i))
+    .join("");
+}
 function field(title, path, type = "text") {
   const val = esc(path.split(".").reduce((a, k) => a[k], c)),
     attr = " onchange=\"edit(this,'" + path + "')\"";
@@ -388,7 +393,7 @@ function profile() {
   const military = sheetTheme() === "military";
   return `<div class="grid"><section><h2>01　${military ? "Учётные данные" : (illustratedThemes[sheetTheme()]?.[1] ?? "Данные пациента")}</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div>${military ? '<div class="row serviceFields">' + field("Звание", "rank") + field("Позывной", "callsign") + field("Подразделение", "unit") + "</div>" : ""}<h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
  <section><h2>02　${military ? "Боевое состояние" : (illustratedThemes[sheetTheme()]?.[2] ?? "Клиническая карта")}</h2><div class="row">${field("Очки судьбы", "fate", "number")}${field("Восстановление", "refresh", "number")}</div>${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
- <h3>Последствия</h3>${[2, 4, 6].map((s, i) => field("−" + s, "wounds." + i)).join("")}
+ ${consequences()}
  ${field("Наблюдения и преимущества", "notes", "area")}</section></div>`;
 }
 function scaleTo(n) {

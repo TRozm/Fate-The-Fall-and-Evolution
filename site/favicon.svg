@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Fate: The Fall and Evolution</title>
+  <defs>
+    <linearGradient id="fall" x2="0" y2="1">
+      <stop stop-color="#ffab75"/>
+      <stop offset="1" stop-color="#f22e28"/>
+    </linearGradient>
+    <linearGradient id="rise" x2="0" y2="1">
+      <stop stop-color="#befff6"/>
+      <stop offset="1" stop-color="#19cbe7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="#0c181d"/>
+  <path fill="url(#fall)" d="M8 10H36L32 19H17V28H29L25 37H17V46L8 55Z"/>
+  <path fill="url(#rise)" d="M43 10H57V19H49L45 27H55V36H41L37 45H57V54H23Z"/>
+</svg>

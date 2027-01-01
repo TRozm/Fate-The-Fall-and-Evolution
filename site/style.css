@@ -647,3 +647,31 @@ progress::-webkit-progress-value {
   color: var(--fine);
   opacity: 0.8;
 }
+#access {
+  width: min(450px, 92%);
+  margin: 10vh auto;
+  padding: 32px;
+}
+#access h1 {
+  font-size: 35px;
+  margin: 12px 0 22px;
+}
+#access input {
+  font: 18px system-ui;
+  padding: 10px;
+}
+#access p {
+  font-size: 14px;
+  color: var(--fine);
+}
+#access #accessError {
+  color: var(--accent);
+}
+#access button {
+  width: 100%;
+  padding: 12px;
+  font-weight: bold;
+}
+#profileName {
+  overflow-wrap: anywhere;
+}

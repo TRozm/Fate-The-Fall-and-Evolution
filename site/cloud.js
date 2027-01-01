@@ -7,7 +7,9 @@ async function api(path, body, method = body ? "POST" : "GET") {
     method,
     headers: {
       apikey: settings.key,
-      ...(session ? { Authorization: "Bearer " + session.access_token } : {}),
+      ...(session && !path.startsWith("/auth/")
+        ? { Authorization: "Bearer " + session.access_token }
+        : {}),
       "Content-Type": "application/json",
       Prefer: "return=representation",
     },
@@ -17,51 +19,105 @@ async function api(path, body, method = body ? "POST" : "GET") {
   if (!res.ok) throw Error(data.message || data.msg || "Войдите снова");
   return data;
 }
+
+function enter(name) {
+  nickname = name.trim().normalize("NFC");
+  if (!nickname) throw Error("Введите ник");
+  const key = nickname.toLowerCase();
+  if (!localStorage.getItem("fe:first")) localStorage.setItem("fe:first", key);
+  archiveKey =
+    localStorage.getItem("fe:first") === key ? "fe1" : "fe:archive:" + key;
+  list = (
+    JSON.parse(localStorage.getItem(archiveKey) || "null") || [demo()]
+  ).map((sheet) => ({ ...extras, ...sheet }));
+  c = list[0];
+  sessionStorage.setItem("fe:nick", nickname);
+  $("profileName").textContent = nickname + " · Сменить ник";
+  $("access").hidden = true;
+  $("online").hidden =
+    $("profileName").hidden =
+    document.querySelector("main").hidden =
+      false;
+  save();
+  render(0);
+}
+function start() {
+  try {
+    const nick = sessionStorage.getItem("fe:nick");
+    if (nick) return enter(nick);
+    $("legacy").hidden =
+      !!localStorage.getItem("fe:first") || !localStorage.getItem("fe1");
+  } catch (err) {
+    $("accessError").textContent = err.message;
+  }
+  $("access").hidden = false;
+  $("nickname").focus();
+}
+$("nicknameForm").onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    enter($("nickname").value);
+  } catch (err) {
+    $("accessError").textContent = err.message;
+  }
+};
 function cloud() {
   if (!settings.url || !settings.key)
     return modal(
-      "<h2>Кампания</h2><p>Сейчас листы хранятся в этом браузере. Передайте JSON ведущему через экспорт. Для общего доступа ведущему нужно подключить Supabase по инструкции README в репозитории.</p>",
+      "<h2>Кампания</h2><p>Листы сохраняются под ником «" +
+        esc(nickname) +
+        "» в этом браузере. Для передачи листа используйте экспорт JSON. Общая база пока не подключена.</p>",
     );
   modal(
-    "<h2>Кампания</h2>" +
-      (session
-        ? "<p>" +
-          esc(session.user.email) +
-          "</p>" +
-          btn("Обновить список", "sync(false)") +
-          btn("Выйти", "logout()")
-        : '<label>Электронная почта<input type="email" id="email"></label><label>Пароль<input type="password" id="password"></label>' +
-          btn("Войти", "login()", "primary")) +
+    "<h2>Кампания</h2><p>" +
+      esc(nickname) +
+      "</p>" +
+      (remote
+        ? btn("Обновить список", "sync(false)") +
+          btn("К локальным листам", "logout()")
+        : btn("Открыть кампанию", "login()", "primary")) +
       '<p id="notice"></p>',
   );
 }
 async function login() {
+  if (busy) return;
+  busy = true;
   try {
-    session = await api("/auth/v1/token?grant_type=password", {
-      email: $("email").value,
-      password: $("password").value,
-    });
-    if (!(await api("/rest/v1/party?select=id")).length) {
-      session = null;
-      throw Error("Ведущий ещё не добавил вас в кампанию");
-    }
+    const tokenKey = "fe:refresh:" + settings.url + ":" + archiveKey;
+    const refresh_token = localStorage.getItem(tokenKey);
+    session = refresh_token
+      ? await api("/auth/v1/token?grant_type=refresh_token", { refresh_token })
+      : await api("/auth/v1/signup", { data: { nickname } });
+    if (!session.refresh_token)
+      throw Error("Не удалось открыть анонимную сессию");
+    localStorage.setItem(tokenKey, session.refresh_token);
+    if (!(await api("/rest/v1/party?select=id")).length)
+      throw Error(
+        "Передайте ведущему свой ID для допуска в кампанию и повторите вход. ID " +
+          session.user.id,
+      );
+    busy = false;
     await sync(false);
-  } catch (e) {
-    $("notice").textContent = e.message;
+  } catch (err) {
+    busy = false;
+    session = null;
+    if ($("notice")) $("notice").textContent = err.message;
   }
 }
-async function logout() {
+async function logout(changeNick = false) {
+  if (busy) return;
   if (
-    !dirty ||
-    (await ask(
+    dirty &&
+    !(await ask(
       "Выйти из кампании?",
       "Несохранённые изменения будут потеряны.",
       "Выйти",
     ))
-  ) {
-    dirty = false;
-    location.reload();
-  }
+  )
+    return;
+  dirty = false;
+  if (changeNick) sessionStorage.removeItem("fe:nick");
+  location.reload();
 }
 window.onbeforeunload = (e) => {
   if (dirty) {
@@ -138,3 +194,5 @@ async function sync(write) {
     document.querySelector("main").inert = false;
   }
 }
+
+start();

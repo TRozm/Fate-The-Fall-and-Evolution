@@ -72,9 +72,10 @@ function demo() {
     notes: "Пример из главы 15. Текущие ресурсы заданы для демонстрации.",
   };
 }
-let list = JSON.parse(localStorage.getItem("fe1") || "null") || [demo()];
-list = list.map((sheet) => ({ ...extras, ...sheet }));
-let c = list[0],
+let nickname,
+  archiveKey,
+  list = [],
+  c,
   tab = 0,
   remote = false;
 const cap = () => 2 * c.scale + 1,
@@ -87,7 +88,7 @@ function save(message) {
     dirty = true;
   } else {
     try {
-      localStorage.setItem("fe1", JSON.stringify(list));
+      localStorage.setItem(archiveKey, JSON.stringify(list));
       $("status").textContent = "✓ Сохранено в браузере";
     } catch {
       $("status").textContent = "Ошибка хранения! Экспортируйте лист";
@@ -614,9 +615,6 @@ function journal() {
     "</section>"
   );
 }
-save();
-render();
-
 // A single editor can also open above the evolution and campaign dialogs.
 function editForm(title, content, submit, cancel = "Отмена", danger = false) {
   const box = $("editor");
@@ -786,7 +784,7 @@ async function removeCharacter() {
         );
       versions.delete(sheet.id);
     }
-    if (!remote) localStorage.setItem("fe1", JSON.stringify(next));
+    if (!remote) localStorage.setItem(archiveKey, JSON.stringify(next));
     list = next;
     c = list[0];
     if (remote)

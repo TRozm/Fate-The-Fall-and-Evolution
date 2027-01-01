@@ -9,10 +9,40 @@
   <header>
     <div class="wrap row">
       <strong>Fate:The Fall and Evolution</strong
-      ><button onclick="cloud()" id="online">Кампания</button>
+      ><button
+        id="profileName"
+        hidden
+        onclick="logout(true)"
+        title="Сменить ник"
+      ></button
+      ><button hidden onclick="cloud()" id="online">Кампания</button>
     </div>
   </header>
-  <main class="wrap">
+  <article id="access" hidden>
+    <code>БОЛЬНИЧНЫЙ АРХИВ</code>
+    <h1>Вход в архив</h1>
+    <form id="nicknameForm">
+      <label
+        >Ник<input
+          name="nickname"
+          id="nickname"
+          maxlength="40"
+          autocomplete="off"
+          placeholder="Ваш ник"
+          required
+      /></label>
+      <p id="accessError" role="alert"></p>
+      <button class="primary">Войти</button>
+    </form>
+    <p>
+      Листы хранятся в этом браузере. Любой, кто введёт здесь тот же ник, сможет
+      открыть их.
+    </p>
+    <p id="legacy" hidden>
+      Старые листы этого браузера будут привязаны к первому нику.
+    </p>
+  </article>
+  <main hidden class="wrap">
     <div class="row tools">
       <select
         id="roster"

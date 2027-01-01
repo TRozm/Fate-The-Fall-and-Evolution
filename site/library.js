@@ -66,6 +66,7 @@ function openRecord(sheet) {
   window.scrollTo(0, 0);
 }
 function showCatalog() {
+  $("quickNew").hidden = !inLibrary();
   $("localImport").hidden = !remote || !inLibrary();
   $("library").querySelector("h1").textContent = inCharacters()
     ? "Персонажи"
@@ -140,7 +141,7 @@ function catalog() {
       .map(
         ({ s, i }) => `<button class="record" onclick="openRecord(list[${i}])">
  <code>${{ player: "ПЕРСОНАЖ", npc: "NPC", monster: "МОНСТР" }[kindOf(s)]}　/　№ ${esc(s.id.slice(0, 8))}</code>
- <b>${esc(s.name)}</b><span>Масштаб ${scales[s.scale]}　·　${esc(s.aspects[0] || "Без концепции")}</span>
+ <b>${esc(s.name)}</b><span>${compact(s) ? "Ступень" : "Масштаб"} ${scales[s.scale]}　·　${esc(s.aspects[0] || "Без концепции")}</span>
  <small>${inCharacters() && remote ? (owned(s) ? "Мой лист" : isDM ? "Лист участника" : "Только просмотр") : remote ? "Владелец · " + esc((versions.get(s.id)?.owner || session.user.id).slice(0, 8)) : "На устройстве"}　 ↗</small></button>`,
       )
       .join("") ||

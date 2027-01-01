@@ -7,7 +7,7 @@ function spent(sheet, key) {
   const { prices } = startingRules[key];
   return sum(sheet[key].map((level) => prices[level]));
 }
-function create() {
+function create(quick = false) {
   const box = $("editor");
   const draft = blank("");
   const titles = [
@@ -38,7 +38,7 @@ function create() {
  <div id="fields">
  <div id="identityFields">${kindSelector()}
  <label>Имя<input required name="heroName" placeholder="Имя или прозвище" autocomplete="off"></label>
- <div class="row"><label>Возраст<input name="age"></label><label>Группа крови<input name="blood"></label></div>
+ <div id="quickFields" hidden></div><div id="bio" class="row"><label>Возраст<input name="age"></label><label>Группа крови<input name="blood"></label></div>
  <label>Тема листа<select name="theme">${themes.map(([id, label]) => '<option value="' + id + '">' + esc(label) + "</option>").join("")}</select></label>
  <div id="offer"><h3>Помочь создать стартового персонажа?</h3>
  <p>Масштаб I · 20 очков навыков · 12 очков морфологий. Конструктор проверит распределение и рассчитает ресурсы.</p></div></div>
@@ -60,7 +60,9 @@ function create() {
   const isPlayer = () => !controls.kind || controls.kind.value === "player";
   const readText = (name) => controls.namedItem(name).value.trim();
   function identify() {
-    draft.name = readText("heroName");
+    draft.name =
+      readText("heroName") ||
+      (!isPlayer() ? controls.heroName.placeholder : "");
     if (!draft.name) {
       $("builderError").textContent = "Укажите имя.";
       controls.heroName.focus();
@@ -72,7 +74,9 @@ function create() {
   }
   function finish(guided) {
     if (!identify()) return;
-    if (guided) {
+    if (!isPlayer()) {
+      if (!fillQuick(draft)) return;
+    } else if (guided) {
       for (const k of Object.keys(startingRules)) {
         if (spent(draft, k) !== startingRules[k].budget) {
           show(k === "skills" ? 2 : 3);
@@ -110,6 +114,8 @@ function create() {
     $("allocation").hidden = $("balance").hidden = !allocating;
     $("review").hidden = n !== 4;
     $("offer").hidden = !isPlayer();
+    $("bio").hidden = !isPlayer();
+    $("quickFields").hidden = isPlayer();
     $("stage").textContent = n
       ? "ШАГ " + n + " / 4　 ·　 " + draft.name
       : "АРХИВ ПЕРСОНАЖЕЙ";
@@ -236,7 +242,16 @@ function create() {
    <div>Физический стресс · ${2 + draft.levels[3]}</div><div>Ментальный стресс · ${2 + draft.levels[7]}</div></div>
    <p>Начальный запас Эфира полный. Прогресс к следующим степеням начинается с 0 ЕРМ.</p>`;
   }
-  controls.kind?.addEventListener("change", () => show(0));
+  if (controls.kind) {
+    if (quick && isPlayer()) controls.kind.value = "monster";
+    const refreshType = () => {
+      if (!isPlayer()) prepareQuick(controls.kind.value);
+      else controls.heroName.placeholder = "Имя или прозвище";
+      show(0);
+    };
+    controls.kind.onchange = refreshType;
+    if (!isPlayer()) prepareQuick(controls.kind.value);
+  }
   $("previous").onclick = () => show(step - 1);
   $("manual").onclick = () => finish(false);
   $("discard").onclick = () => box.close();

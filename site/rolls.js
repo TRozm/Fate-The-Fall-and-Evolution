@@ -12,14 +12,14 @@ function rollPage() {
    "skill",
    skills.map((s, i) => s + " +" + c.skills[i]),
  )}</label>
- <label>Морфология${select("body", ["Без морфологии", ...morph.map((s, i) => s + " +" + c.levels[i])])}</label>
+ <label ${compact() ? "hidden" : ""}>Морфология${select("body", ["Без морфологии", ...morph.map((s, i) => s + " +" + c.levels[i])])}</label>
  <div class="row">${number("bonus", "Трюки и призывы")}${number("dc", '<span id="opposition">Защита цели</span>')}</div>
  <div id="ratings" class="row">${number("weapon", '<span id="weaponTitle">Моё оружие · W</span>')}${number("armor", '<span id="armorTitle">Броня цели · A</span>')}</div>
  <p id="rule">Урон при попадании = сдвиги + оружие − броня. Если защита ещё неизвестна, ответьте на атаку из чата.</p>
- <label>Сверхсила для действия<select id="linkedPower" onchange="selectPower()"></select></label>
+ <label ${compact() ? "hidden" : ""}>Сверхсила для действия<select id="linkedPower" onchange="selectPower()"></select></label>
  <div id="powerHint"></div>
  <div class="row"><button id="executeRoll" onclick="roll()" class="primary">Бросить 4dF</button>
- ${btn("Настроить силу", "configurePower()")}</div>
+ ${compact() ? "" : btn("Настроить силу", "configurePower()")}</div>
  <div id="result" role="status"></div>
  </div>
  <div><h3>Пресеты действий</h3><label>Название<input id="presetName" maxlength="70" placeholder="Например, удар клинком"></label>
@@ -93,6 +93,7 @@ function readRoll() {
     ),
   };
   for (const k of rollInputs) p[k] = $(k).value === "" ? 0 : Number($(k).value);
+  if (compact()) p.body = 0;
   if (p.action >= 2) p.weapon = p.armor = 0;
   if (!validRoll(p)) {
     inform(
@@ -122,8 +123,9 @@ async function savePreset() {
 function applyPreset(i) {
   const p = presets()[i];
   setAction(p.action);
-  linkPower(validTechnique(p.technique) ? p.technique : null);
+  linkPower(!compact() && validTechnique(p.technique) ? p.technique : null);
   for (const k of rollInputs) if (!$(k).readOnly) $(k).value = p[k];
+  if (compact()) $("body").value = 0;
   $("presetName").value = p.name;
   $("actionContent").scrollTop = 0;
 }
@@ -138,7 +140,7 @@ async function deletePreset(i) {
 }
 async function roll() {
   if (!c || readOnly() || busy) return;
-  const power = linkedTechnique;
+  const power = compact() ? null : linkedTechnique;
   if (power && (!validTechnique(power) || techniqueCost(power) > c.ee))
     return inform("Не хватает Эфира для выбранной силы.");
   const p = readRoll();

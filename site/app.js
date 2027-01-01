@@ -119,6 +119,10 @@ function validate(v) {
     )
       throw Error("Неверное поле " + key);
   if (
+    (v.quick === true &&
+      (!Array.isArray(v.boxes) ||
+        v.boxes.length !== 2 ||
+        !v.boxes.every(validTrack))) ||
     !Number.isInteger(v.scale) ||
     v.scale > 5 ||
     !v.levels.every(
@@ -146,15 +150,37 @@ function validate(v) {
 }
 $("upload").onchange = async (e) => {
   try {
-    let v = validate(JSON.parse(await e.target.files[0].text()));
-    c = {
-      ...v,
-      kind: inLibrary() ? kindOf(v) : "player",
-      id: crypto.randomUUID(),
-    };
-    list.push(c);
-    save("Импорт копии");
-    openRecord(c);
+    const dm = inLibrary();
+    const batch = [];
+    for (const file of e.target.files) {
+      const json = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
+      for (const raw of Array.isArray(json) ? json : [json]) {
+        if (!dm && kindOf(raw) !== "player")
+          throw Error("Импортируйте NPC и монстров через базу ДМа.");
+        const sheet =
+          raw.format === "fe-quick-1" ? expandQuick(raw) : validate(raw);
+        batch.push({ ...sheet, id: crypto.randomUUID(), kind: kindOf(sheet) });
+      }
+    }
+    if (!batch.length) throw Error("Нет листов для импорта");
+    if (
+      batch.length > 1 &&
+      !(await ask(
+        "Импорт листов",
+        batch.map((s) => s.name).join("\n"),
+        "Добавить · " + batch.length,
+      ))
+    )
+      return;
+    if (dm !== inLibrary() || busy) return;
+    list.push(...batch);
+    c = batch[0];
+    save();
+    if (batch.length === 1 || !browsing()) openRecord(c);
+    else {
+      $("query").value = "";
+      showCatalog();
+    }
   } catch (err) {
     inform(err.message);
   } finally {
@@ -278,7 +304,10 @@ function header() {
     (sheetTheme() === "military"
       ? "АРХИВ ЛИЧНОГО СОСТАВА"
       : "БОЛЬНИЧНЫЙ АРХИВ") + "　 /　 FE-RB-010　 •　 РЕД. 0.10";
-  $("hero").innerHTML = patient();
+  $("hero").innerHTML = compact() ? quickHeader() : patient();
+  if (compact())
+    document.querySelector("footer").textContent =
+      "АРХИВ ДМА　 /　 КРАТКИЙ ЛИСТ";
   if ($("scan").open) readings();
 }
 function render(i = tab) {
@@ -293,6 +322,17 @@ function render(i = tab) {
   $("readOnly").hidden = !readOnly();
   $("removeSheet").hidden = $("exportSheet").hidden = !c || readOnly();
   $("actionToggle").hidden = !c || readOnly();
+  $("simplify").hidden =
+    !c || !inLibrary() || kindOf(c) === "player" || compact();
+  $("launch").hidden = !c || compact();
+  if (compact()) {
+    tab = 0;
+    header();
+    document.querySelector("nav").innerHTML = "";
+    $("page").innerHTML = quickPage();
+    lockFields($("page"));
+    return;
+  }
   if (i === 5) i = 0;
   if (!c) {
     document.body.dataset.theme = "paper";
@@ -542,7 +582,7 @@ function preview(i) {
 function dice(skill, m, bonus, dc) {
   let a = Array.from({ length: 4 }, () => Math.floor(Math.random() * 3) - 1),
     s = c.skills[skill],
-    l = c.levels[m] || 0,
+    l = compact() ? 0 : c.levels[m] || 0,
     d = sum(a) + s + l + bonus - dc;
   return {
     d,

@@ -11,10 +11,11 @@ function openActions(powerMode = false) {
     $("actionToggle").setAttribute("aria-expanded", "true");
     $("actionActor").textContent = c.name;
     $("rollPane").innerHTML = rollPage();
+    $("powerTab").hidden = $("ether").hidden = compact();
     linkedTechnique = null;
     refreshActions();
   }
-  actionTab(powerMode);
+  actionTab(powerMode && !compact());
   if ($("drawer").hidden) showChat(true);
 }
 function closeActions() {
@@ -35,6 +36,10 @@ function actionTab(powerMode) {
 }
 function refreshActions(notice = "") {
   if ($("actionPanel").hidden) return;
+  if (compact()) {
+    linkPower(null);
+    return;
+  }
   $("ether").textContent = c.ee + " / " + maxEE() + " ЕЭ";
   $("powerPane").innerHTML = techniquePage();
   $("techNotice").textContent = notice;

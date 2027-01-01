@@ -29,7 +29,9 @@
           <h1>База листов</h1>
         </div>
         <button class="primary" onclick="create()">＋ Новый лист</button>
-        <button onclick="upload.click()">Импорт JSON</button
+        <button hidden id="quickNew" onclick="create(true)">
+          Быстрая генерация</button
+        ><button onclick="upload.click()">Импорт JSON</button
         ><button id="localImport" hidden onclick="importLocalRecord()">
           Из браузера
         </button>
@@ -61,11 +63,13 @@
           onchange="choose(this.value)"
         ></select>
         <button onclick="create()">＋ Персонаж</button
+        ><button hidden id="simplify" onclick="simplifySheet()">
+          Краткий лист</button
         ><button id="removeSheet" onclick="removeCharacter()">
           Удалить персонажа</button
         ><button id="exportSheet" onclick="backup()">Экспорт</button
         ><button onclick="upload.click()">Импорт</button
-        ><input hidden id="upload" type="file" accept=".json" /><small
+        ><input hidden id="upload" multiple type="file" accept=".json" /><small
           id="status"
         ></small>
         <label class="theme"
@@ -184,6 +188,7 @@
   <script src="scan.js"></script>
   <script src="app.js"></script>
   <script src="builder.js"></script>
+  <script src="quick.js"></script>
   <script src="library.js"></script>
   <script src="actions.js"></script>
   <script src="rolls.js"></script>

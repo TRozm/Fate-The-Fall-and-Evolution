@@ -1644,3 +1644,94 @@ body:has(#actionPanel:not([hidden])) :is(#chatToggle, #feedToast) {
     min-height: 54px;
   }
 }
+#quickPreview textarea {
+  min-height: 90px;
+}
+#quickFields p {
+  font-size: 14px;
+  font-weight: 600;
+}
+#quickPreview .storyGrid label {
+  margin: 3px 0;
+}
+.quickPage p,
+.quickPage summary {
+  color: var(--fine);
+  font-size: 14px;
+}
+.quickPage summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: bold;
+}
+.quickPage textarea {
+  min-height: 145px;
+  line-height: 1.5;
+}
+.quickPage .quickStat {
+  border-bottom: 1px solid var(--rule);
+  gap: 12px;
+  padding: 6px 0;
+}
+.quickPage .quickStat label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 15px system-ui;
+  color: var(--ink);
+  gap: 6px;
+}
+.quickPage .quickStat input {
+  width: 66px;
+  text-align: center;
+  font-weight: bold;
+  margin: 0;
+}
+.quickPage .quickStat button {
+  background: var(--fill);
+  color: var(--light);
+}
+.quickPage .track > label {
+  max-width: 125px;
+}
+.quickPage .track .row {
+  flex: 2;
+  gap: 5px;
+}
+.quickPage .track button {
+  min-width: 32px;
+}
+.quickPage .track {
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .quickPage .quickStat label:first-child {
+    flex-basis: 0 !important;
+  }
+  .quickPage .track .row {
+    flex-basis: 100%;
+  }
+}
+body:has(.quickPage) #actionToggle {
+  bottom: 21px;
+  right: 176px;
+}
+body:has(.quickPage) #chatToggle {
+  bottom: 21px;
+}
+body:has(.quickPage) #feedToast {
+  bottom: 85px;
+}
+.quickPage textarea {
+  field-sizing: content;
+  max-height: 440px;
+}
+.quickPage summary {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  body:has(.quickPage) #actionToggle {
+    right: auto;
+    left: 14px;
+  }
+}

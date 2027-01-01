@@ -165,6 +165,27 @@ window.onbeforeunload = (e) => {
     e.returnValue = true;
   }
 };
+async function persistSheet(sheet) {
+  const path = "/rest/v1/sheets";
+  const prev = versions.get(sheet.id);
+  if (prev?.json === JSON.stringify(sheet)) return;
+  const rows = prev
+    ? await api(
+        path + "?id=eq." + sheet.id + "&revision=eq." + prev.rev,
+        { sheet, revision: prev.rev + 1 },
+        "PATCH",
+      )
+    : await api(path, { id: sheet.id, sheet });
+  if (!rows.length)
+    throw Error(
+      "Лист изменён другим участником. Экспортируйте копию и обновите список.",
+    );
+  versions.set(sheet.id, {
+    owner: prev?.owner || session.user.id,
+    rev: rows[0].revision,
+    json: JSON.stringify(sheet),
+  });
+}
 async function sync(write) {
   if (
     busy ||
@@ -184,24 +205,7 @@ async function sync(write) {
     if (write) {
       for (const sheet of list) {
         if (readOnly(sheet)) continue;
-        const prev = versions.get(sheet.id);
-        if (prev?.json === JSON.stringify(sheet)) continue;
-        const rows = prev
-          ? await api(
-              path + "?id=eq." + sheet.id + "&revision=eq." + prev.rev,
-              { sheet, revision: prev.rev + 1 },
-              "PATCH",
-            )
-          : await api(path, { id: sheet.id, sheet });
-        if (!rows.length)
-          throw Error(
-            "Лист изменён другим участником. Экспортируйте копию и обновите список.",
-          );
-        versions.set(sheet.id, {
-          owner: prev?.owner || session.user.id,
-          rev: rows[0].revision,
-          json: JSON.stringify(sheet),
-        });
+        await persistSheet(sheet);
       }
     } else {
       const role = await api("/rest/v1/party?select=dm");

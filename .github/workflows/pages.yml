@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: node --check site/rolls.js && node --check site/feed.js && node --check site/builder.js && node --check site/library.js && node --check site/scan.js && node --check site/app.js && node --check site/cloud.js
+      - run: node --check site/techniques.js && node --check site/rolls.js && node --check site/feed.js && node --check site/builder.js && node --check site/library.js && node --check site/scan.js && node --check site/app.js && node --check site/cloud.js
       - name: Public campaign settings
         env:
           URL: ${{ vars.SUPABASE_URL }}

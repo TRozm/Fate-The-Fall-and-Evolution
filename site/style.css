@@ -1336,3 +1336,64 @@ body[data-theme="military"] {
     flex-basis: 100%;
   }
 }
+
+/* Ether techniques */
+#techForm textarea {
+  min-height: 96px;
+}
+#techForm :is(input, textarea) {
+  border: 1px solid var(--rule);
+  padding: 9px;
+  background: #00131a70;
+  font-family: system-ui;
+}
+#techForm button:disabled,
+.techCard button:disabled {
+  opacity: 0.48;
+  cursor: default;
+  box-shadow: none;
+}
+#techForm p,
+.techCard small {
+  font-size: 13px;
+}
+#techPreview,
+#techNotice:not(:empty) {
+  padding: 12px 15px;
+  margin: 14px 0;
+  background: #0e3944;
+  border-left: 3px solid var(--fill);
+  color: var(--fill);
+  font-size: 14px;
+}
+.techCard {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  background: #0e2e3b;
+}
+.techCard b {
+  flex: 1;
+  min-width: 0;
+}
+.techCard code {
+  color: var(--fill);
+  font-size: 15px;
+}
+.techCard p,
+#techNotice {
+  white-space: pre-wrap;
+}
+.techCard small {
+  display: block;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .techCard {
+    padding: 10px;
+  }
+  #techForm .row label {
+    min-width: 78px;
+  }
+}

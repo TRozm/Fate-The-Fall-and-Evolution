@@ -112,12 +112,14 @@ function project(k = modeIndex) {
     "Мутации",
     "Ядра",
     "Ресурсы",
+    "Применение",
   ]
     .map((t, i) => btn(t, "project(" + i + ")", i === k ? "on" : ""))
     .join("");
   $("projection").innerHTML =
     '<div id="meters"></div>' +
-    [anatomy, powers, mutations, cores, resources][k]();
+    [anatomy, powers, mutations, cores, resources, techniquePage][k]();
+  if (k === 5 && !readOnly()) previewTechnique();
   readings();
   lockFields($("projection"));
 }
@@ -126,6 +128,7 @@ function powers() {
     "<section><h2>Сверхсилы</h2>" +
     field("Первичная способность", "ability") +
     field("Техники, эффекты и ограничения", "powers", "area") +
+    (readOnly() ? "" : btn("Применить сверхсилу", "project(5)", "primary")) +
     "</section>"
   );
 }

@@ -272,13 +272,12 @@ function header() {
     )
     .join("");
 
-  document.body.dataset.theme = themes.some(([id]) => id === c.theme)
-    ? c.theme
-    : "paper";
+  document.body.dataset.theme = sheetTheme();
   $("theme").value = document.body.dataset.theme;
   document.querySelector("footer").textContent =
-    (c.theme === "military" ? "АРХИВ ЛИЧНОГО СОСТАВА" : "БОЛЬНИЧНЫЙ АРХИВ") +
-    "　 /　 FE-RB-010　 •　 РЕД. 0.10";
+    (sheetTheme() === "military"
+      ? "АРХИВ ЛИЧНОГО СОСТАВА"
+      : "БОЛЬНИЧНЫЙ АРХИВ") + "　 /　 FE-RB-010　 •　 РЕД. 0.10";
   $("hero").innerHTML = patient();
   if ($("scan").open) readings();
 }
@@ -290,7 +289,7 @@ function render(i = tab) {
   }
   for (const id of ["roster", "removeSheet", "exportSheet", "launch"])
     $(id).hidden = !c;
-  document.querySelector(".theme").hidden = !c || readOnly();
+  document.querySelector(".theme").hidden = !c;
   $("readOnly").hidden = !readOnly();
   $("removeSheet").hidden = $("exportSheet").hidden = !c || readOnly();
   if (readOnly() && i === 5) i = 0;
@@ -330,7 +329,7 @@ function render(i = tab) {
   lockFields($("page"));
 }
 function profile() {
-  const military = c.theme === "military";
+  const military = sheetTheme() === "military";
   return `<div class="grid"><section><h2>01　${military ? "Учётные данные" : "Данные пациента"}</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div>${military ? '<div class="row serviceFields">' + field("Звание", "rank") + field("Позывной", "callsign") + field("Подразделение", "unit") + "</div>" : ""}<h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
  <section><h2>02　${military ? "Боевое состояние" : "Клиническая карта"}</h2><div class="row">${field("Очки судьбы", "fate", "number")}${field("Восстановление", "refresh", "number")}</div>${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
  <h3>Последствия</h3>${[2, 4, 6].map((s, i) => field("−" + s, "wounds." + i)).join("")}

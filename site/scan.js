@@ -15,9 +15,23 @@ const extras = {
 };
 for (const [key, title] of themes)
   document.getElementById("theme").add(new Option(title, key));
+function viewThemeKey() {
+  return "fe:view-theme:" + settings.url + ":" + session.user.id + ":" + c.id;
+}
+function sheetTheme() {
+  const choice = readOnly()
+    ? localStorage.getItem(viewThemeKey()) || c.theme
+    : c.theme;
+  return themes.some(([id]) => id === choice) ? choice : "paper";
+}
 function setTheme(id) {
-  c.theme = id;
-  save();
+  if (readOnly()) {
+    if (id === c.theme) localStorage.removeItem(viewThemeKey());
+    else localStorage.setItem(viewThemeKey(), id);
+  } else {
+    c.theme = id;
+    save();
+  }
   if (tab === 0) render(0);
   else header();
 }
@@ -33,7 +47,7 @@ function militaryFile() {
  <div class="serviceMark"><div>ДЛЯ СЛУЖЕБНОГО <br>ПОЛЬЗОВАНИЯ</div><span>ЭКЗ. № 01</span></div>`;
 }
 function patient() {
-  if (c.theme === "military") return militaryFile();
+  if (sheetTheme() === "military") return militaryFile();
   return `<div class="seal">✚</div><div class="nameplate"><code>МЕДИЦИНСКАЯ КАРТА　 /　 № ${esc(c.id.slice(0, 8).toUpperCase())}</code><h1>${esc(c.name)}</h1><div class="caption">ОТДЕЛЕНИЕ НАБЛЮДЕНИЯ　 •　 ФОРМА 025/У</div></div>
  <div class="trace"><svg viewBox="0 0 260 70"><path d="M0 39H17q5 -9 10 0H39l4 6 6 -34 7 48 5 -20H75q10 -19 19 0H119q5 -9 10 0H141l4 6 6 -34 7 48 5 -20H177q10 -19 19 0H225q5 -9 10 0H260" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
  <div class="stamp">ЛИЧНОЕ ДЕЛО</div>`;

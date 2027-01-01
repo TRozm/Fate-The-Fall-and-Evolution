@@ -112,7 +112,7 @@ function create() {
     $("offer").hidden = !isPlayer();
     $("stage").textContent = n
       ? "ШАГ " + n + " / 4　 ·　 " + draft.name
-      : "БОЛЬНИЧНЫЙ АРХИВ";
+      : "АРХИВ ПЕРСОНАЖЕЙ";
     $("editorTitle").textContent = n
       ? titles[n]
       : inLibrary()

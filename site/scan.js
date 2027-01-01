@@ -1,11 +1,15 @@
 ﻿const themes = [
   ["paper", "Больничная карта"],
   ["night", "Ночная смена"],
+  ["military", "Личное дело военного"],
 ];
 const extras = {
   theme: "paper",
   age: "",
   blood: "",
+  rank: "",
+  unit: "",
+  callsign: "",
   mutations: "",
   powers: "",
 };
@@ -14,9 +18,22 @@ for (const [key, title] of themes)
 function setTheme(id) {
   c.theme = id;
   save();
-  header();
+  if (tab === 0) render(0);
+  else header();
+}
+function militaryFile() {
+  const serial = esc(c.id.slice(0, 8).toUpperCase());
+  return `<svg class="insignia" viewBox="0 0 110 100" aria-hidden="true">
+ <g fill="currentColor"><path d="M0 22H110L102 31H8ZM10 35H100L92 44H18ZM20 48H90L82 57H28Z"/>
+ <path d="M55 3L87 14V48Q87 75 55 96Q23 75 23 48V14Z" stroke="var(--paper)" stroke-width="3"/></g>
+ <g fill="var(--paper)"><path d="M55 17L60 31L75 31L63 40L67 54L55 46L43 54L47 40L35 31L50 31Z"/>
+ <path d="M36 63L55 52L74 63L71 68L55 59L39 68ZM42 72L55 65L68 72L64 77L55 72L46 77Z"/></g></svg>
+ <div class="nameplate"><code>ЛИЧНОЕ ДЕЛО № ${serial}</code><h1>${esc(c.name)}</h1>
+ <div class="caption">${[c.rank, c.callsign && "«" + c.callsign + "»", c.unit].filter(Boolean).map(esc).join("　/　") || "ОТДЕЛ КАДРОВ　 /　 ЛИЧНЫЙ СОСТАВ"}</div></div>
+ <div class="serviceMark"><div>ДЛЯ СЛУЖЕБНОГО <br>ПОЛЬЗОВАНИЯ</div><span>ЭКЗ. № 01</span></div>`;
 }
 function patient() {
+  if (c.theme === "military") return militaryFile();
   return `<div class="seal">✚</div><div class="nameplate"><code>МЕДИЦИНСКАЯ КАРТА　 /　 № ${esc(c.id.slice(0, 8).toUpperCase())}</code><h1>${esc(c.name)}</h1><div class="caption">ОТДЕЛЕНИЕ НАБЛЮДЕНИЯ　 •　 ФОРМА 025/У</div></div>
  <div class="trace"><svg viewBox="0 0 260 70"><path d="M0 39H17q5 -9 10 0H39l4 6 6 -34 7 48 5 -20H75q10 -19 19 0H119q5 -9 10 0H141l4 6 6 -34 7 48 5 -20H177q10 -19 19 0H225q5 -9 10 0H260" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
  <div class="stamp">ЛИЧНОЕ ДЕЛО</div>`;

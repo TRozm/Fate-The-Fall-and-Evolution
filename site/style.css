@@ -1083,3 +1083,256 @@ progress::-webkit-progress-value {
   z-index: 5;
   box-shadow: 0 5px 16px #0003;
 }
+
+/* Military personnel file */
+body[data-theme="military"] {
+  --paper: #e2dbbc;
+  --ink: #292f20;
+  --fine: #515337;
+  --rule: #a19c78;
+  --fill: #39462c;
+  --light: #fff7d9;
+  --accent: #863c28;
+  background:
+    repeating-linear-gradient(0deg, #17190e18 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, #ffffff04 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at top, #525d3d, #22291d) fixed;
+}
+[data-theme="military"] header {
+  background: #1c2317;
+  border-color: #777856;
+}
+[data-theme="military"] :is(header, .tools) :is(button, select) {
+  background: #343e28;
+  border-color: #828461;
+  color: #f2ebcb;
+  border-radius: 2px;
+}
+[data-theme="military"] #removeSheet {
+  color: #ffc4a8;
+}
+[data-theme="military"] article {
+  position: relative;
+  padding-left: 64px;
+  background:
+    linear-gradient(
+      90deg,
+      #8a784b3d,
+      transparent 7%,
+      transparent 92%,
+      #a389551e
+    ),
+    repeating-linear-gradient(112deg, #75613008 0 1px, transparent 1px 4px),
+    var(--paper);
+  border: 1px solid #c7b989;
+  box-shadow:
+    -9px 3px #9a8859,
+    0 5px #b9ac7e,
+    0 9px #76663f,
+    0 19px 39px #10150790;
+}
+[data-theme="military"] article::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 41px;
+  background:
+    radial-gradient(
+        circle at center,
+        #202519 0 5px,
+        #7e714c 6px,
+        #c4b488 7px,
+        transparent 8px
+      )
+      center 33px/100% 248px repeat-y,
+    linear-gradient(90deg, #574c2c1f, #ffffdc29 85%, #59452322);
+  border-right: 1px solid #918461;
+}
+[data-theme="military"] #hero {
+  border-top: 5px solid var(--fill);
+  border-bottom: 3px double var(--fill);
+  padding: 21px 6px;
+}
+.insignia {
+  width: 104px;
+  flex: none;
+  color: var(--fill);
+}
+[data-theme="military"] .nameplate {
+  overflow-wrap: anywhere;
+}
+[data-theme="military"] .nameplate code {
+  background: var(--fill);
+  color: var(--light);
+  padding: 4px 8px;
+  display: inline-block;
+  letter-spacing: 2px;
+}
+[data-theme="military"] h1 {
+  font:
+    900 clamp(26px, 3.6vw, 44px)/1.08 "Arial Narrow",
+    Arial,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+  margin: 10px 0 7px;
+}
+[data-theme="military"] .caption {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.serviceMark {
+  color: var(--accent);
+  transform: rotate(-6deg);
+  text-align: center;
+  flex: none;
+  opacity: 0.91;
+  font:
+    bold 17px/1.15 "Courier New",
+    monospace;
+  letter-spacing: 1px;
+}
+.serviceMark div {
+  border: 4px double currentColor;
+  padding: 7px 11px;
+}
+.serviceMark span {
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+[data-theme="military"] nav button,
+[data-theme="military"] article h3 {
+  text-transform: uppercase;
+  font:
+    bold 13px "Courier New",
+    monospace;
+  letter-spacing: 1px;
+}
+[data-theme="military"] nav {
+  margin-top: 6px;
+  border-color: var(--fill);
+}
+[data-theme="military"] nav button {
+  padding: 12px 16px;
+}
+[data-theme="military"] article section {
+  border: 1px solid #85825f;
+  background: #fcf4d838;
+  padding-top: 0;
+}
+[data-theme="military"] article section h2 {
+  margin: 0 -20px 14px;
+  padding: 10px 16px;
+  color: var(--light);
+  background: var(--fill);
+  text-transform: uppercase;
+  font:
+    700 16px/1.3 "Courier New",
+    monospace;
+  letter-spacing: 1.5px;
+}
+[data-theme="military"] article :is(input, textarea) {
+  font-weight: bold;
+  border-color: #888562;
+  background: #f7eed033;
+}
+[data-theme="military"] article .serviceFields label {
+  flex: 1;
+}
+[data-theme="military"] article footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-theme="military"] article footer::after {
+  content: "";
+  height: 25px;
+  width: 116px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 7px,
+    currentColor 7px 11px,
+    transparent 11px 13px,
+    currentColor 13px 14px,
+    transparent 14px 18px
+  );
+}
+@media (max-width: 850px) {
+  [data-theme="military"] article {
+    padding-left: 46px;
+  }
+  [data-theme="military"] article::before {
+    width: 29px;
+  }
+  .insignia {
+    width: 72px;
+  }
+  .serviceMark {
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  [data-theme="military"] article {
+    padding-left: 12px;
+    box-shadow:
+      0 4px #baac81,
+      0 8px #80744e;
+  }
+  [data-theme="military"] article::before {
+    display: none;
+  }
+  [data-theme="military"] #hero {
+    padding: 14px 0;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 8px;
+  }
+  [data-theme="military"] .nameplate code {
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+  [data-theme="military"] .caption {
+    font-size: 11px;
+  }
+  [data-theme="military"] article section h2 {
+    margin-inline: -12px;
+    font-size: 14px;
+  }
+  [data-theme="military"] nav button {
+    padding: 11px;
+  }
+  .insignia {
+    width: 55px;
+  }
+  .serviceMark {
+    font-size: 10px;
+    transform: rotate(-2deg);
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+  .serviceMark div {
+    padding: 3px 6px;
+    border-width: 2px;
+  }
+  .serviceMark br,
+  .serviceMark span {
+    display: none;
+  }
+  [data-theme="military"] .tools .theme {
+    max-width: 100%;
+  }
+  [data-theme="military"] h1 {
+    font-size: clamp(21px, 6vw, 27px);
+  }
+  [data-theme="military"] article .row label {
+    min-width: 90px;
+  }
+  [data-theme="military"] article .row label:first-child {
+    flex-basis: 100%;
+  }
+}

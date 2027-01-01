@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fate Evolution • Архив персонажей</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="wrap row"><strong><i>◈</i> FATE <b>EVOLUTION</b></strong><button onclick="cloud()" id="online">☁ Кампания</button></div></header>
+<main class="wrap">
+<div class="row tools"><select id="roster" aria-label="Персонаж" onchange="choose(this.value)"></select>
+<button onclick="create()">＋ Персонаж</button><button onclick="backup()">Экспорт</button><button onclick="upload.click()">Импорт</button><input hidden id="upload" type="file" accept=".json"><small id="status"></small></div>
+<div id="hero"></div>
+<nav></nav><div id="page"></div>
+<footer>АРХИВ ЭВОЛЮЦИИ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer></main>
+<dialog><form method="dialog"><button style="float:right">Закрыть</button></form><div id="popup"></div></dialog>
+<script src="config.js"></script><script src="app.js"></script><script src="cloud.js"></script></html>

@@ -1,0 +1,288 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --mint: #65e5c6;
+  --line: #2a393e;
+  --gold: #f9be70;
+}
+body {
+  margin: 0;
+  background: #0b1014;
+  color: #e6eeef;
+  font: 15px/1.5 system-ui;
+}
+.wrap {
+  width: min(1130px, 94%);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #10181d;
+  padding: 15px 0;
+}
+strong {
+  font-size: 18px;
+  letter-spacing: 2px;
+  margin-right: auto;
+}
+i,
+b {
+  color: var(--mint);
+  font-style: normal;
+}
+i {
+  font-size: 26px;
+  vertical-align: middle;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.tools {
+  margin: 22px 0;
+}
+.tools small {
+  margin-left: auto;
+}
+small,
+label,
+footer,
+p {
+  color: #a0b2ba;
+  font-size: 13px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  border: 1px solid #34474f;
+  border-radius: 7px;
+  background: #18242b;
+  color: inherit;
+  padding: 8px 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+  font-size: 14px;
+}
+button:hover,
+select:hover,
+:focus-visible {
+  border-color: var(--mint);
+  outline: none;
+  color: var(--mint);
+}
+.primary,
+button.on {
+  background: var(--mint);
+  color: #09241e;
+  font-weight: 650;
+}
+section,
+dialog,
+#hero {
+  background: #121b21;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 22px;
+  min-width: 0;
+}
+#hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 84% 32%, #17504c, transparent 29%),
+    linear-gradient(105deg, #15282c, #0d191f);
+  padding: 28px;
+}
+svg {
+  position: absolute;
+  right: 2%;
+  top: -60px;
+  width: 320px;
+  pointer-events: none;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 46px);
+  margin: 9px 0;
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 15px;
+  margin-top: 18px;
+}
+code,
+footer {
+  font: 12px monospace;
+  letter-spacing: 1.5px;
+  color: var(--mint);
+}
+.profile {
+  position: relative;
+  width: 70%;
+  overflow-wrap: anywhere;
+}
+.grid,
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.stats {
+  position: relative;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 25px;
+}
+.stats > div {
+  padding: 14px;
+  background: #0a1419ed;
+  border: 1px solid #31444a;
+  border-radius: 9px;
+}
+.stats em {
+  display: block;
+  font: 600 22px monospace;
+  margin: 6px 0;
+}
+meter,
+progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  accent-color: var(--mint);
+  border: none;
+}
+progress::-webkit-progress-bar {
+  background: #2a393e;
+  border-radius: 6px;
+}
+progress::-webkit-progress-value {
+  background: var(--mint);
+  border-radius: 6px;
+}
+.warn,
+em {
+  color: var(--gold);
+}
+.warn progress::-webkit-progress-value {
+  background: var(--gold);
+}
+nav {
+  display: flex;
+  overflow: auto;
+  margin: 16px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+nav button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  white-space: nowrap;
+  padding: 14px 17px;
+  color: #a9bcc3;
+  font-weight: 600;
+}
+nav .active {
+  border-bottom: 2px solid var(--mint);
+  color: var(--mint);
+}
+label {
+  display: block;
+  flex: 1;
+  min-width: 85px;
+  margin: 7px 0;
+}
+label > * {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  background: #0e161b;
+  color: #edf5f6;
+  font-size: 15px;
+}
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.line {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.line span {
+  flex: 1;
+}
+input[type="number"] {
+  max-width: 145px;
+}
+footer {
+  padding: 32px 0;
+  color: #81989f;
+}
+dialog {
+  width: min(480px, 96vw);
+}
+dialog::backdrop {
+  background: #04090ccc;
+}
+#page > section + section {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  svg {
+    width: 185px;
+    right: -50px;
+    top: -8px;
+    opacity: 0.65;
+  }
+  section,
+  #hero {
+    padding: 15px;
+  }
+  .stats > div {
+    padding: 10px;
+  }
+  .tools small {
+    width: 100%;
+  }
+  strong {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  nav button {
+    padding: 12px;
+  }
+  .row {
+    gap: 6px;
+  }
+  button {
+    padding: 8px;
+  }
+  .profile {
+    width: 74%;
+  }
+}

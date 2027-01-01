@@ -1,28 +1,37 @@
-﻿-- One campaign per Supabase project. Create players in Authentication.
-create table public.party (
+-- Safe to reapply to the original Fate Evolution schema.
+begin;
+create table if not exists public.party (
   id uuid primary key references auth.users(id),
   dm boolean not null default false
 );
-create table public.sheets (
+create table if not exists public.sheets (
   id uuid primary key,
   owner_id uuid not null default auth.uid() references public.party(id),
   sheet jsonb not null,
   revision bigint not null default 1
 );
+create index if not exists sheets_owner_idx on public.sheets(owner_id);
 alter table public.party enable row level security;
 alter table public.sheets enable row level security;
-revoke all on public.party, public.sheets from anon, authenticated;
+revoke all on public.party, public.sheets from public, anon, authenticated;
 grant select on public.party, public.sheets to authenticated;
-grant insert(id,sheet), update(sheet,revision) on public.sheets to authenticated;
-create policy self on public.party for select to authenticated using (id=auth.uid());
-create policy read_party on public.sheets for select to authenticated using
- (owner_id=auth.uid() or exists(select from public.party where dm));
-create policy add_self on public.sheets for insert to authenticated with check
- (owner_id=auth.uid() and exists(select from public.party where id=auth.uid()));
-create policy edit_party on public.sheets for update to authenticated using
- (owner_id=auth.uid() or exists(select from public.party where dm));
+grant insert(id,sheet), update(sheet,revision), delete on public.sheets to authenticated;
+drop policy if exists self on public.party;
+drop policy if exists read_party on public.sheets;
+drop policy if exists add_self on public.sheets;
+drop policy if exists edit_party on public.sheets;
+drop policy if exists delete_sheet on public.sheets;
+drop policy if exists sheet_access on public.sheets;
 
--- Existing campaigns can run just these two statements once.
-grant delete on public.sheets to authenticated;
-create policy delete_sheet on public.sheets for delete to authenticated using
- (owner_id=auth.uid() or exists(select from public.party where dm));
+create policy self on public.party for select to authenticated using (id=auth.uid());
+-- The party policy exposes only the caller's own role. Legacy sheets are players.
+create policy sheet_access on public.sheets for all to authenticated
+using (exists (
+  select 1 from public.party p where p.id=auth.uid() and
+  (p.dm or (owner_id=p.id and coalesce(sheet->>'kind','player')='player'))
+))
+with check (exists (
+  select 1 from public.party p where p.id=auth.uid() and
+  (p.dm or (owner_id=p.id and coalesce(sheet->>'kind','player')='player'))
+) and coalesce(sheet->>'kind','player') in ('player','npc','monster'));
+commit;

@@ -72,8 +72,7 @@ function demo() {
     notes: "Пример из главы 15. Текущие ресурсы заданы для демонстрации.",
   };
 }
-let nickname,
-  archiveKey,
+let archiveKey,
   list = [],
   c,
   tab = 0,
@@ -147,10 +146,14 @@ function validate(v) {
 $("upload").onchange = async (e) => {
   try {
     let v = validate(JSON.parse(await e.target.files[0].text()));
-    c = { ...v, id: crypto.randomUUID() };
+    c = {
+      ...v,
+      kind: inLibrary() ? kindOf(v) : "player",
+      id: crypto.randomUUID(),
+    };
     list.push(c);
     save("Импорт копии");
-    render(0);
+    openRecord(c);
   } catch (err) {
     inform(err.message);
   } finally {
@@ -254,7 +257,7 @@ function bar(n, m) {
   return '<progress value="' + n + '" max="' + m + '"></progress>';
 }
 function header() {
-  $("roster").innerHTML = list
+  $("roster").innerHTML = visibleSheets()
     .map(
       (v) =>
         '<option value="' +
@@ -275,6 +278,10 @@ function header() {
   if ($("scan").open) readings();
 }
 function render(i = tab) {
+  if (inLibrary() && !c) {
+    showCatalog();
+    return;
+  }
   for (const id of ["roster", "removeSheet", "exportSheet", "launch"])
     $(id).hidden = !c;
   document.querySelector(".theme").hidden = !c;
@@ -673,8 +680,8 @@ function inform(message) {
 }
 async function create() {
   const data = await editForm(
-    "Новый персонаж",
-    `<label>Имя персонажа<input required name="heroName" placeholder="Имя и фамилия" autocomplete="off"></label>
+    inLibrary() ? "Новый лист" : "Новый персонаж",
+    `${kindSelector()}<label>Имя<input required name="heroName" placeholder="Имя и фамилия" autocomplete="off"></label>
  <div class="row"><label>Возраст<input name="age"></label><label>Группа крови<input name="blood"></label></div>
  <label>Тема листа<select name="theme">${themes.map(([id, label]) => '<option value="' + id + '">' + label + "</option>").join("")}</select></label>`,
     "Создать",
@@ -682,13 +689,14 @@ async function create() {
   if (!data) return;
   c = {
     ...blank(data.heroName.trim()),
+    kind: data.kind || "player",
     age: data.age.trim(),
     blood: data.blood.trim(),
     theme: data.theme,
   };
   list.push(c);
   save("Создан лист");
-  render(0);
+  openRecord(c);
 }
 async function eventNote() {
   const data = await editForm(
@@ -786,7 +794,7 @@ async function removeCharacter() {
     }
     if (!remote) localStorage.setItem(archiveKey, JSON.stringify(next));
     list = next;
-    c = list[0];
+    c = inLibrary() ? undefined : visibleSheets()[0];
     if (remote)
       dirty = list.some((s) => versions.get(s.id)?.json !== JSON.stringify(s));
     $("status").textContent = dirty

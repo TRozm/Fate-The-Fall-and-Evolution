@@ -8,79 +8,81 @@
   <link rel="stylesheet" href="style.css" />
   <header>
     <div class="wrap row">
-      <strong>Fate:The Fall and Evolution</strong
-      ><button
-        id="profileName"
-        hidden
-        onclick="logout(true)"
-        title="Сменить ник"
-      ></button
-      ><button hidden onclick="cloud()" id="online">Кампания</button>
+      <strong>Fate:The Fall and Evolution</strong>
+      <button hidden id="dmLink" onclick="navigate(!inLibrary())">
+        База ДМа
+      </button>
+      <button onclick="cloud()" id="online">Кампания</button>
     </div>
   </header>
-  <article id="access" hidden>
-    <code>БОЛЬНИЧНЫЙ АРХИВ</code>
-    <h1>Вход в архив</h1>
-    <form id="nicknameForm">
-      <label
-        >Ник<input
-          name="nickname"
-          id="nickname"
-          maxlength="40"
-          autocomplete="off"
-          placeholder="Ваш ник"
-          required
-      /></label>
-      <p id="accessError" role="alert"></p>
-      <button class="primary">Войти</button>
-    </form>
-    <p>
-      Листы хранятся в этом браузере. Любой, кто введёт здесь тот же ник, сможет
-      открыть их.
-    </p>
-    <p id="legacy" hidden>
-      Старые листы этого браузера будут привязаны к первому нику.
-    </p>
-  </article>
-  <main hidden class="wrap">
-    <div class="row tools">
-      <select
-        id="roster"
-        aria-label="Персонаж"
-        onchange="choose(this.value)"
-      ></select>
-      <button onclick="create()">＋ Персонаж</button
-      ><button id="removeSheet" onclick="removeCharacter()">
-        Удалить персонажа</button
-      ><button id="exportSheet" onclick="backup()">Экспорт</button
-      ><button onclick="upload.click()">Импорт</button
-      ><input hidden id="upload" type="file" accept=".json" /><small
-        id="status"
-      ></small>
-      <label class="theme"
-        >Тема листа
-        <select id="theme" onchange="setTheme(this.value)"></select
-      ></label>
+  <main class="wrap" hidden>
+    <section id="library" hidden>
+      <div class="row">
+        <div>
+          <code id="accessType"></code>
+          <h1>База листов</h1>
+        </div>
+        <button class="primary" onclick="create()">＋ Новый лист</button>
+        <button onclick="upload.click()">Импорт JSON</button
+        ><button id="localImport" hidden onclick="importLocalRecord()">
+          Из браузера
+        </button>
+      </div>
+      <div class="row catalogTools">
+        <div id="filters" class="row"></div>
+        <input
+          type="search"
+          id="query"
+          placeholder="Поиск по имени или номеру"
+          aria-label="Поиск листа"
+          oninput="catalog()"
+        />
+      </div>
+      <div id="records"></div>
+    </section>
+    <div id="sheetView">
+      <button hidden id="backCatalog" onclick="navigate(true)">
+        ← К базе листов
+      </button>
+      <div class="row tools">
+        <select
+          id="roster"
+          aria-label="Персонаж"
+          onchange="choose(this.value)"
+        ></select>
+        <button onclick="create()">＋ Персонаж</button
+        ><button id="removeSheet" onclick="removeCharacter()">
+          Удалить персонажа</button
+        ><button id="exportSheet" onclick="backup()">Экспорт</button
+        ><button onclick="upload.click()">Импорт</button
+        ><input hidden id="upload" type="file" accept=".json" /><small
+          id="status"
+        ></small>
+        <label class="theme"
+          >Тема листа
+          <select id="theme" onchange="setTheme(this.value)"></select
+        ></label>
+      </div>
+      <article>
+        <div id="hero"></div>
+        <nav></nav>
+        <div id="page"></div>
+        <footer>БОЛЬНИЧНЫЙ АРХИВ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer>
+      </article>
+      <button id="launch" onclick="openScan()" aria-haspopup="dialog">
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 26 26"
+          stroke="currentColor"
+          fill="none"
+        >
+          <path
+            d="M2 9V2H9M17 2H24V9M24 17V24H17M9 24H2V17M0 13H8L11 6L15 20L18 13H26"
+          /></svg
+        >Эволюция
+      </button>
     </div>
-    <article>
-      <div id="hero"></div>
-      <nav></nav>
-      <div id="page"></div>
-      <footer>БОЛЬНИЧНЫЙ АРХИВ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer>
-    </article>
-    <button id="launch" onclick="openScan()" aria-haspopup="dialog">
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 26 26"
-        stroke="currentColor"
-        fill="none"
-      >
-        <path
-          d="M2 9V2H9M17 2H24V9M24 17V24H17M9 24H2V17M0 13H8L11 6L15 20L18 13H26"
-        /></svg
-      >Эволюция
-    </button>
   </main>
   <dialog id="noticeBox">
     <form method="dialog"><button style="float: right">Закрыть</button></form>
@@ -98,5 +100,6 @@
   <script src="config.js"></script>
   <script src="scan.js"></script>
   <script src="app.js"></script>
+  <script src="library.js"></script>
   <script src="cloud.js"></script>
 </html>

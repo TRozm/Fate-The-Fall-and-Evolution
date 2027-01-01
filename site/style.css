@@ -647,31 +647,63 @@ progress::-webkit-progress-value {
   color: var(--fine);
   opacity: 0.8;
 }
-#access {
-  width: min(450px, 92%);
-  margin: 10vh auto;
-  padding: 32px;
+#library {
+  margin: 26px auto;
+  padding: 26px;
+  background: #152b26;
+  --fill: #e2d7ac;
+  --light: #182822;
+  --rule: #61766b;
+  color: #f5efdc;
 }
-#access h1 {
-  font-size: 35px;
-  margin: 12px 0 22px;
+#library .row > div:first-child {
+  margin-right: auto;
 }
-#access input {
-  font: 18px system-ui;
-  padding: 10px;
+#library code,
+#library small {
+  color: #bccec1;
 }
-#access p {
-  font-size: 14px;
-  color: var(--fine);
+.catalogTools {
+  padding: 22px 0;
+  margin: 14px 0;
+  border-top: 1px solid #5b7268;
 }
-#access #accessError {
-  color: var(--accent);
+#query {
+  width: 265px;
+  background: #10211d;
 }
-#access button {
-  width: 100%;
-  padding: 12px;
-  font-weight: bold;
+#query::placeholder {
+  color: #adbbb4;
 }
-#profileName {
+#records {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 14px;
+}
+.record {
+  text-align: left;
+  display: grid;
+  gap: 9px;
+  padding: 18px;
+  background: #233c34;
   overflow-wrap: anywhere;
+  border-top: 3px solid #e2d7ac;
+}
+.record b {
+  font: bold 25px Georgia;
+}
+.record small {
+  border-top: 1px solid #526b61;
+  padding-top: 10px;
+}
+#backCatalog {
+  margin-top: 18px;
+}
+@media (max-width: 580px) {
+  #library {
+    padding: 12px;
+  }
+  #query {
+    width: 100%;
+  }
 }

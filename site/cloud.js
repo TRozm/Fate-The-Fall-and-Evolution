@@ -1,4 +1,4 @@
-﻿let session,
+let session,
   dirty = false,
   busy = false;
 const versions = new Map();
@@ -20,66 +20,78 @@ async function api(path, body, method = body ? "POST" : "GET") {
   return data;
 }
 
-function enter(name) {
-  nickname = name.trim().normalize("NFC");
-  if (!nickname) throw Error("Введите ник");
-  const key = nickname.toLowerCase();
-  if (!localStorage.getItem("fe:first")) localStorage.setItem("fe:first", key);
-  archiveKey =
-    localStorage.getItem("fe:first") === key ? "fe1" : "fe:archive:" + key;
-  list = (
-    JSON.parse(localStorage.getItem(archiveKey) || "null") || [demo()]
-  ).map((sheet) => ({ ...extras, ...sheet }));
-  c = list[0];
-  sessionStorage.setItem("fe:nick", nickname);
-  $("profileName").textContent = nickname + " · Сменить ник";
-  $("access").hidden = true;
-  $("online").hidden =
-    $("profileName").hidden =
-    document.querySelector("main").hidden =
-      false;
-  save();
-  render(0);
-}
 function start() {
   try {
-    const nick = sessionStorage.getItem("fe:nick");
-    if (nick) return enter(nick);
-    $("legacy").hidden =
-      !!localStorage.getItem("fe:first") || !localStorage.getItem("fe1");
-  } catch (err) {
-    $("accessError").textContent = err.message;
+    const old = sessionStorage.getItem("fe:nick")?.toLowerCase();
+    archiveKey =
+      localStorage.getItem("fe:active") ||
+      (old && localStorage.getItem("fe:archive:" + old)
+        ? "fe:archive:" + old
+        : "fe1");
+    if (!archiveKey.startsWith("fe:archive:")) archiveKey = "fe1";
+    list = (
+      JSON.parse(localStorage.getItem(archiveKey) || "null") || [demo()]
+    ).map((s) => ({ ...extras, ...s }));
+    $("online").hidden = false;
+    document.querySelector("main").hidden = false;
+    if (!localStorage.getItem(archiveKey)) save();
+    else $("status").textContent = "Локальный архив";
+    if (configured && sessionStorage.getItem("fe:cloud")) {
+      $("sheetView").hidden = true;
+      login(true);
+    } else route();
+  } catch (e) {
+    inform(e.message);
   }
-  $("access").hidden = false;
-  $("nickname").focus();
 }
-$("nicknameForm").onsubmit = (e) => {
-  e.preventDefault();
-  try {
-    enter($("nickname").value);
-  } catch (err) {
-    $("accessError").textContent = err.message;
-  }
-};
+function switchArchive(key) {
+  localStorage.setItem("fe:active", key);
+  sessionStorage.removeItem("fe:cloud");
+  location.reload();
+}
 function cloud() {
-  if (!settings.url || !settings.key)
-    return modal(
-      "<h2>Кампания</h2><p>Листы сохраняются под ником «" +
-        esc(nickname) +
-        "» в этом браузере. Для передачи листа используйте экспорт JSON. Общая база пока не подключена.</p>",
-    );
+  const keys = [
+    "fe1",
+    ...Object.keys(localStorage).filter((k) => k.startsWith("fe:archive:")),
+  ];
   modal(
-    "<h2>Кампания</h2><p>" +
-      esc(nickname) +
-      "</p>" +
+    "<h2>Кампания</h2>" +
       (remote
-        ? btn("Обновить список", "sync(false)") +
-          btn("К локальным листам", "logout()")
-        : btn("Открыть кампанию", "login()", "primary")) +
+        ? "<p>" +
+          (isDM ? "ДМ" : "Игрок") +
+          " · " +
+          esc(session.user.id) +
+          "</p>" +
+          btn("Обновить список", "sync(false)") +
+          btn("Локальные листы", "logout()")
+        : (configured
+            ? "<p>Для подключения используется ID этого браузера.</p>" +
+              btn("Подключиться", "login()", "primary")
+            : "<p>База Supabase не подключена. Листы и пробная база ДМа доступны только в этом браузере. Настройка описана в README.</p>") +
+          (keys.length > 1
+            ? '<label>Локальный архив<select id="archiveChoice">' +
+              keys
+                .map(
+                  (k) =>
+                    '<option value="' +
+                    esc(k) +
+                    '" ' +
+                    (k === archiveKey ? "selected" : "") +
+                    ">" +
+                    esc(k === "fe1" ? "Основной" : k.slice(11)) +
+                    "</option>",
+                )
+                .join("") +
+              "</select></label>" +
+              btn(
+                "Открыть архив",
+                "switchArchive(document.getElementById('archiveChoice').value)",
+              )
+            : "")) +
       '<p id="notice"></p>',
   );
 }
-async function login() {
+async function login(resume = false) {
   if (busy) return;
   busy = true;
   try {
@@ -87,36 +99,45 @@ async function login() {
     const refresh_token = localStorage.getItem(tokenKey);
     session = refresh_token
       ? await api("/auth/v1/token?grant_type=refresh_token", { refresh_token })
-      : await api("/auth/v1/signup", { data: { nickname } });
+      : await api("/auth/v1/signup", { data: {} });
     if (!session.refresh_token)
       throw Error("Не удалось открыть анонимную сессию");
     localStorage.setItem(tokenKey, session.refresh_token);
-    if (!(await api("/rest/v1/party?select=id")).length)
+    const party = await api("/rest/v1/party?select=dm");
+    if (!party.length)
       throw Error(
-        "Передайте ведущему свой ID для допуска в кампанию и повторите вход. ID " +
+        "Передайте ДМу ID этого браузера и повторите подключение после допуска. ID · " +
           session.user.id,
       );
     busy = false;
     await sync(false);
-  } catch (err) {
-    busy = false;
+  } catch (e) {
     session = null;
-    if ($("notice")) $("notice").textContent = err.message;
+    if (resume) {
+      route();
+      $("status").textContent = "Локально · подключитесь через «Кампания»";
+    } else if ($("notice")) $("notice").textContent = e.message;
+  } finally {
+    busy = false;
+    if (!remote && resume) {
+      sessionStorage.removeItem("fe:cloud");
+      if ($("sheetView").hidden) route();
+    }
   }
 }
-async function logout(changeNick = false) {
-  if (busy) return;
+async function logout() {
   if (
-    dirty &&
-    !(await ask(
-      "Выйти из кампании?",
-      "Несохранённые изменения будут потеряны.",
-      "Выйти",
-    ))
+    busy ||
+    (dirty &&
+      !(await ask(
+        "Выйти из кампании?",
+        "Несохранённые изменения будут потеряны.",
+        "Выйти",
+      )))
   )
     return;
   dirty = false;
-  if (changeNick) sessionStorage.removeItem("fe:nick");
+  sessionStorage.removeItem("fe:cloud");
   location.reload();
 }
 window.onbeforeunload = (e) => {
@@ -157,16 +178,37 @@ async function sync(write) {
             "Лист изменён другим участником. Экспортируйте копию и обновите список.",
           );
         versions.set(sheet.id, {
+          owner: prev?.owner || session.user.id,
           rev: rows[0].revision,
           json: JSON.stringify(sheet),
         });
       }
     } else {
-      const rows = await api(path + "?select=id,sheet,revision&order=id");
+      const role = await api("/rest/v1/party?select=dm");
+      if (!role.length)
+        throw Error(
+          "Нет доступа к кампании. ID устройства · " + session.user.id,
+        );
+      isDM = role[0].dm === true;
+      const rows = [];
+      for (let offset = 0; ;) {
+        const batch = await api(
+          path +
+            "?select=id,sheet,revision,owner_id&order=id&limit=250&offset=" +
+            offset,
+        );
+        if (!batch.length) break;
+        rows.push(...batch);
+        offset += batch.length;
+      }
       const next = rows.map((r) => validate({ ...r.sheet, id: r.id }));
       versions.clear();
       rows.forEach((r, i) =>
-        versions.set(r.id, { rev: r.revision, json: JSON.stringify(next[i]) }),
+        versions.set(r.id, {
+          owner: r.owner_id,
+          rev: r.revision,
+          json: JSON.stringify(next[i]),
+        }),
       );
       list = next;
       c = list.find((s) => s.id === c?.id) || list[0];
@@ -177,9 +219,10 @@ async function sync(write) {
           "beforebegin",
           '<button id="push" class="primary" onclick="sync(true)">Сохранить в кампанию</button>',
         );
-      render(0);
+      route();
     }
     dirty = false;
+    sessionStorage.setItem("fe:cloud", "1");
     $("status").textContent = dirty
       ? "Новый лист • сохраните в кампанию"
       : "✓ В кампании";

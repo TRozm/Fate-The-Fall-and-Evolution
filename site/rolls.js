@@ -4,7 +4,7 @@ function damage(shifts, weapon, armor) {
 }
 function rollPage() {
   return `<section class="rollSheet">
- <h2>Проверка 4dF</h2>
+
  <div id="incoming" hidden></div><div class="row" id="acts">${actions4.map((title, i) => btn(title, "setAction(" + i + ")", i === 0 ? "on" : "")).join("")}</div>
  <div class="grid">
  <div>
@@ -16,10 +16,13 @@ function rollPage() {
  <div class="row">${number("bonus", "Трюки и призывы")}${number("dc", '<span id="opposition">Защита цели</span>')}</div>
  <div id="ratings" class="row">${number("weapon", '<span id="weaponTitle">Моё оружие · W</span>')}${number("armor", '<span id="armorTitle">Броня цели · A</span>')}</div>
  <p id="rule">Урон при попадании = сдвиги + оружие − броня. Если защита ещё неизвестна, ответьте на атаку из чата.</p>
- <div class="row">${btn("Бросить 4dF", "roll()", "primary")}${btn("В журнал", "showChat(true)")}</div>
+ <label>Сверхсила для действия<select id="linkedPower" onchange="selectPower()"></select></label>
+ <div id="powerHint"></div>
+ <div class="row"><button id="executeRoll" onclick="roll()" class="primary">Бросить 4dF</button>
+ ${btn("Настроить силу", "configurePower()")}</div>
  <div id="result" role="status"></div>
  </div>
- <div><h3>Пресеты персонажа</h3><label>Название<input id="presetName" maxlength="70" placeholder="Например, удар клинком"></label>
+ <div><h3>Пресеты действий</h3><label>Название<input id="presetName" maxlength="70" placeholder="Например, удар клинком"></label>
  ${btn("Сохранить пресет", "savePreset()")}
  <div id="presets">${presetRows()}</div></div></div></section>`;
 }
@@ -35,7 +38,7 @@ function presetRows() {
         (
           p,
           i,
-        ) => `<div class="line"><b>${esc(p.name)}</b><p>${actions4[p.action]} · ${skills[p.skill]} ${p.body ? "· " + morph[p.body - 1] : ""}</p><div class="row">
+        ) => `<div class="line"><b>${esc(p.name)}</b><p>${actions4[p.action]}${validTechnique(p.technique) ? " · " + esc(p.technique.title || "Сверхсила") + " · " + techniqueCost(p.technique) + " ЕЭ" : ""} · ${skills[p.skill]} ${p.body ? "· " + morph[p.body - 1] : ""}</p><div class="row">
  ${btn("Выбрать", "applyPreset(" + i + ")")}${btn("Бросить", "applyPreset(" + i + ");roll()")}${btn("Удалить", "deletePreset(" + i + ")")}</div></div>`,
       )
       .join("") ||
@@ -102,6 +105,7 @@ function readRoll() {
 async function savePreset() {
   const p = readRoll();
   if (!p) return;
+  if (linkedTechnique) p.technique = { ...linkedTechnique };
   p.name = $("presetName").value.trim();
   if (!p.name) {
     $("presetName").focus();
@@ -118,8 +122,10 @@ async function savePreset() {
 function applyPreset(i) {
   const p = presets()[i];
   setAction(p.action);
+  linkPower(validTechnique(p.technique) ? p.technique : null);
   for (const k of rollInputs) if (!$(k).readOnly) $(k).value = p[k];
   $("presetName").value = p.name;
+  $("actionContent").scrollTop = 0;
 }
 async function deletePreset(i) {
   const all = presets();
@@ -130,8 +136,11 @@ async function deletePreset(i) {
   save();
   $("presets").innerHTML = presetRows();
 }
-function roll() {
-  if (!c || readOnly()) return;
+async function roll() {
+  if (!c || readOnly() || busy) return;
+  const power = linkedTechnique;
+  if (power && (!validTechnique(power) || techniqueCost(power) > c.ee))
+    return inform("Не хватает Эфира для выбранной силы.");
   const p = readRoll();
   if (!p) return;
   const r = dice(p.skill, p.body - 1, p.bonus, p.dc);
@@ -160,20 +169,27 @@ function roll() {
     actions4[p.action] +
     (preset ? " · " + preset.name : "") +
     ($("incoming").hidden ? "" : " против " + $("incoming").dataset.actor);
-  $("result").textContent = label + " · " + text;
-  save(label + " · " + text);
-  postRoll(
-    label,
-    text,
-    p.action === 0 ? { attack: r.total, weapon: p.weapon } : {},
-  );
+  const extra = p.action === 0 ? { attack: r.total, weapon: p.weapon } : {};
+  if (power) {
+    text += "\n" + techniqueMessage(power);
+    if (!(await spendTechnique(power, label + " · " + text, "roll", extra)))
+      return;
+  } else {
+    if (mode === 2) feedMode(0);
+    save(label + " · " + text);
+    postRoll(label, text, extra);
+  }
+  if ($("result")) {
+    $("result").textContent = label + " · " + text;
+    $("result").scrollIntoView({ block: "nearest" });
+  }
 }
 function goRoll(attack) {
-  if (!c || readOnly() || $("sheetView").hidden) return;
-  showChat(false);
-  if (tab !== 5) render(5);
+  if (busy || !c || readOnly() || $("sheetView").hidden) return;
+  openActions();
   if (attack) {
     setAction(1);
+    linkPower(null);
     $("dc").value = attack.attack;
     $("weapon").value = attack.weapon || 0;
     $("incoming").hidden = false;
@@ -191,5 +207,5 @@ function goRoll(attack) {
     $("result").textContent =
       "Выберите защиту или её пресет и укажите свою броню.";
   }
-  $("acts").scrollIntoView({ block: "center" });
+  $("actionContent").scrollTop = 0;
 }

@@ -30,7 +30,7 @@ function techniquePage() {
      ? ""
      : `<div class="row">
  <button class="primary" onclick="castTechnique(${i})" ${techniqueCost(t) > c.ee ? "disabled" : ""}>Применить</button>
- ${btn("Настроить", "loadTechnique(" + i + ")")}${btn("Удалить", "removeTechnique(" + i + ")")}</div>
+ ${btn("К броску", "attachTechnique(" + i + ")")}${btn("Настроить", "loadTechnique(" + i + ")")}${btn("Удалить", "removeTechnique(" + i + ")")}</div>
  ${techniqueCost(t) > c.ee ? "<small>Не хватает " + round(techniqueCost(t) - c.ee) + " ЕЭ</small>" : ""}`
  }
  </div>`,
@@ -48,7 +48,7 @@ function techniquePage() {
  <small>Для разовой траты укажите только цену.</small>
  <div id="techPreview" aria-live="polite"></div>
  <div class="row"><button id="techCast" class="primary" onclick="castTechnique()">Применить</button>
- <button id="techStore" onclick="storeTechnique()">Сохранить способ</button>
+ <button id="attach" onclick="attachTechnique()">К броску</button> <button id="techStore" onclick="storeTechnique()">Сохранить способ</button>
  ${btn("Сбросить", "loadTechnique()")}</div>
  <p>${remote ? "Применение и сохранение способа сохраняют текущий лист в кампании." : "Локальный режим. Сообщения видны только в этом браузере."}</p>
  </section>`
@@ -76,13 +76,14 @@ function previewTechnique() {
       ? "Не хватает " + round(cost - c.ee) + " ЕЭ"
       : "Расход " + cost + " ЕЭ　·　Останется " + round(c.ee - cost) + " ЕЭ";
   $("techCast").disabled = !valid || cost > c.ee;
-  $("techStore").disabled = !valid;
+  $("techStore").disabled = $("attach").disabled = !valid;
 }
-function loadTechnique(i) {
-  const t = techniques()[i];
-  $("techForm").dataset.index = t ? String(i) : "";
+function loadTechnique(i, copy) {
+  const t = copy || techniques()[i];
+  $("techForm").dataset.index = t && !copy ? String(i) : "";
   $("techHeading").textContent = t ? "Настройка способа" : "Разовое применение";
-  $("techStore").textContent = t ? "Обновить способ" : "Сохранить способ";
+  $("techStore").textContent =
+    t && !copy ? "Обновить способ" : "Сохранить способ";
   $("techName").value = t?.title || "";
   $("techText").value = t?.description || "";
   $("techBase").value = t?.base || 0;
@@ -118,16 +119,24 @@ async function castTechnique(i) {
   const t = i === undefined ? techniqueInput() : techniques()[i];
   if (!validTechnique(t) || techniqueCost(t) > c.ee)
     return inform("Проверьте расход и запас Эфира.");
-  const price = techniqueCost(t),
-    remaining = round(c.ee - price);
-  const message =
+  await spendTechnique(t, techniqueMessage(t), "chat");
+}
+function techniqueMessage(t) {
+  const price = techniqueCost(t);
+  return (
     "Сверхсила · " +
     (t.title || "Применение") +
     (t.rate ? " · " + t.seconds + " с" : "") +
     " · −" +
     price +
     " ЕЭ" +
-    (t.description ? "\n" + t.description : "");
+    (t.description ? "\n" + t.description : "")
+  );
+}
+async function spendTechnique(t, message, category, extra = {}) {
+  const price = techniqueCost(t),
+    remaining = round(c.ee - price);
+  if (remaining < 0) return false;
   const log =
     new Date().toLocaleString("ru") +
     " · " +
@@ -135,23 +144,22 @@ async function castTechnique(i) {
     "\nОстаток · " +
     remaining +
     " ЕЭ";
-  await commitTechnique(
+  return commitTechnique(
     { ...c, ee: remaining, log: [log, ...c.log] },
     "Списано " + price + " ЕЭ. Осталось " + remaining + " ЕЭ.",
     message,
+    category,
+    extra,
   );
 }
 // Commit the sheet first. A rejected write must not announce or spend a technique.
-async function commitTechnique(next, notice, message) {
+async function commitTechnique(next, notice, message, category, extra) {
   const sheet = c,
     index = list.indexOf(sheet);
   if (busy || index < 0 || readOnly(sheet)) return;
   busy = true;
-  const scan = $("scan");
-  const block = (e) => e.preventDefault();
-  scan.addEventListener("cancel", block);
-  scan.inert = true;
-  document.querySelector("main").inert = true;
+  $("actionPanel").inert = true;
+  $("sheetView").inert = true;
   const sender = actor();
   try {
     if (remote) await persistSheet(next);
@@ -165,9 +173,8 @@ async function commitTechnique(next, notice, message) {
     return;
   } finally {
     busy = false;
-    scan.inert = false;
-    document.querySelector("main").inert = false;
-    scan.removeEventListener("cancel", block);
+    $("actionPanel").inert = false;
+    $("sheetView").inert = false;
   }
   Object.assign(sheet, next);
   if (remote) {
@@ -179,17 +186,12 @@ async function commitTechnique(next, notice, message) {
       : "✓ В кампании";
   } else $("status").textContent = "✓ Сохранено в браузере";
   if (message) {
-    if (mode === 1) feedMode(0);
-    postEntry("chat", message, { actor: sender });
+    if (mode && category !== (mode === 1 ? "roll" : "chat")) feedMode(0);
+    postEntry(category, message, { ...extra, actor: sender });
   }
-  if (scan.open && sheet === c) {
-    project(5);
-    $("techNotice").textContent = notice;
-    if (message)
-      $("techNotice").insertAdjacentHTML(
-        "beforeend",
-        " " + btn("Открыть чат", "closeScan();feedMode(2);showChat(true)"),
-      );
-    scan.scrollTop = 0;
+  if (sheet === c) {
+    refreshActions(notice);
+    if (category !== "roll") $("actionContent").scrollTop = 0;
   }
+  return true;
 }

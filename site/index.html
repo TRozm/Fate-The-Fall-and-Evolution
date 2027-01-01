@@ -79,6 +79,14 @@
         <div id="page"></div>
         <footer>БОЛЬНИЧНЫЙ АРХИВ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer>
       </article>
+      <button
+        id="actionToggle"
+        aria-controls="actionPanel"
+        aria-expanded="false"
+        onclick="openActions()"
+      >
+        ⚄　Действия
+      </button>
       <button id="launch" onclick="openScan()" aria-haspopup="dialog">
         <svg
           width="26"
@@ -110,6 +118,23 @@
     >
       Чат и броски <b id="unread"></b>
     </button>
+    <aside hidden id="actionPanel" aria-label="Действия">
+      <div class="row actionHead">
+        <strong id="actionActor"></strong><code id="ether"></code>
+        <button onclick="closeActions()" aria-label="Закрыть действия">
+          ×
+        </button>
+      </div>
+      <div class="row actionTabs">
+        <button id="rollTab" onclick="actionTab(false)">Бросок 4dF</button>
+        <button id="powerTab" onclick="actionTab(true)">Применение сил</button>
+        <button id="restoreChat" onclick="showChat(true)">Чат</button>
+      </div>
+      <div id="actionContent">
+        <div id="rollPane"></div>
+        <div id="powerPane" hidden></div>
+      </div>
+    </aside>
     <aside hidden id="drawer" aria-label="Общий журнал">
       <div class="row">
         <strong>Чат и броски</strong
@@ -127,7 +152,7 @@
       <div id="timeline" role="log" aria-live="polite"></div>
       <div class="row">
         <small id="speaker"></small
-        ><button id="goRoll" onclick="goRoll()">Бросить 4dF</button>
+        ><button id="goRoll" onclick="goRoll()">Действия</button>
       </div>
       <form id="compose">
         <textarea
@@ -160,6 +185,7 @@
   <script src="app.js"></script>
   <script src="builder.js"></script>
   <script src="library.js"></script>
+  <script src="actions.js"></script>
   <script src="rolls.js"></script>
   <script src="feed.js"></script>
   <script src="cloud.js"></script>

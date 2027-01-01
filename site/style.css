@@ -1397,3 +1397,250 @@ body[data-theme="military"] {
     min-width: 78px;
   }
 }
+
+/* Action desk and campaign chat occupy separate screen regions. */
+#actionToggle {
+  position: fixed;
+  right: 22px;
+  bottom: 158px;
+  z-index: 3;
+  background: #efd296;
+  color: #222d22;
+  border: 1px solid #ffedc0;
+  padding: 13px 22px;
+  border-radius: 28px;
+  font-weight: 700;
+  box-shadow: 0 4px 22px #07181166;
+}
+#feedToast {
+  bottom: 214px;
+}
+body:has(#actionPanel:not([hidden])) {
+  overflow: hidden;
+}
+body:has(#actionPanel:not([hidden])) main::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #051614c9;
+  backdrop-filter: blur(3px);
+}
+#actionPanel {
+  --fill: #f0cf91;
+  --light: #232b25;
+  --rule: #416269;
+  --ink: #eef6f5;
+  --fine: #b9ccca;
+  --accent: #92dfd7;
+  background: #10242b;
+  color: var(--ink);
+  border: 1px solid #668681;
+  position: fixed;
+  z-index: 5;
+  top: 2dvh;
+  bottom: 2dvh;
+  left: max(2vw, calc(50vw - 650px));
+  width: min(850px, 96vw);
+  margin: auto 0;
+  height: min(830px, 96dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 15px 55px #0006;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+#actionPanel:has(+ #drawer:not([hidden])) {
+  width: min(850px, calc(96vw - 440px));
+}
+#actionPanel:not([hidden]) + #drawer {
+  animation: none;
+  right: max(2vw, calc(50vw - 650px));
+  height: min(830px, 96dvh);
+  top: 2dvh;
+  margin: auto 0;
+}
+body:has(#actionPanel:not([hidden])) :is(#chatToggle, #feedToast) {
+  display: none;
+}
+#actionPanel .actionHead {
+  padding: 16px 20px;
+  background: #1b353b;
+}
+.actionHead strong {
+  font: bold 23px Georgia;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ether {
+  color: #9ff4ee;
+  font-size: 14px;
+}
+.actionTabs {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 18px;
+}
+.actionTabs button {
+  font-weight: 600;
+}
+#restoreChat {
+  margin-left: auto;
+}
+#actionContent {
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+#actionContent :is(section, .techCard) {
+  background: #142d35;
+  padding: 15px;
+  border-radius: 5px;
+}
+#actionContent h2 {
+  font: 600 18px system-ui;
+}
+#actionContent h3 {
+  margin: 4px 0 10px;
+}
+#actionContent :is(label, small, p) {
+  color: var(--fine);
+}
+#actionContent :is(input, select, textarea) {
+  font: 15px system-ui;
+  background: #0b1c21;
+  border: 1px solid var(--rule);
+  padding: 8px;
+}
+#actionContent button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#actionContent .grid {
+  gap: 16px;
+  align-items: start;
+}
+#actionContent .rollSheet {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+#actionContent .rollSheet .grid > div {
+  min-width: 0;
+}
+#actionContent .rollSheet .grid > div + div {
+  background: #1a343a;
+  padding: 15px;
+  border-radius: 6px;
+}
+#powerHint:not(:empty) {
+  white-space: pre-wrap;
+  background: #1a393f;
+  color: #ace8e4;
+  padding: 10px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+#result:not(:empty) {
+  background: #19393c;
+}
+#actionContent #rule {
+  font-size: 13px;
+}
+#acts button {
+  flex: auto;
+}
+@container (max-width:650px) {
+  #actionContent .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 940px) {
+  #actionPanel:has(+ #drawer:not([hidden])) {
+    width: 96vw;
+    height: 53dvh;
+    bottom: auto;
+    left: 2vw;
+  }
+  #actionPanel:not([hidden]) + #drawer {
+    width: 96vw;
+    height: 42dvh;
+    right: 2vw;
+    top: auto;
+    bottom: 2dvh;
+    gap: 5px;
+    padding: 9px;
+    animation: none;
+  }
+  #actionPanel:not([hidden]) + #drawer .row:first-child strong {
+    font-size: 17px;
+  }
+  #actionPanel:not([hidden]) + #drawer :is(button, textarea) {
+    padding: 5px 8px;
+  }
+  #actionPanel:not([hidden]) + #drawer #compose textarea {
+    min-height: 35px;
+    height: 39px;
+  }
+  #actionPanel:not([hidden]) + #drawer #goRoll {
+    display: none;
+  }
+  #actionPanel:not([hidden]) + #drawer #speaker {
+    display: none;
+  }
+  #actionPanel:not([hidden]) + #drawer #feedModes {
+    position: absolute;
+    top: 9px;
+    right: 51px;
+    gap: 3px;
+  }
+  #actionPanel:not([hidden]) + #drawer #feedModes button {
+    font-size: 11px;
+  }
+  #actionPanel .actionHead,
+  .actionTabs,
+  #actionContent {
+    padding: 8px 10px;
+  }
+  .actionHead strong {
+    font-size: 18px;
+  }
+  #ether {
+    font-size: 11px;
+  }
+  #actionPanel .actionHead button {
+    padding: 4px 8px;
+  }
+  #actionPanel .actionTabs button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  #actionToggle {
+    bottom: 144px;
+    right: 14px;
+    padding: 11px 16px;
+  }
+  article {
+    margin-bottom: 210px;
+  }
+}
+@media (max-width: 390px), (max-height: 525px) {
+  #actionPanel:not([hidden]) + #drawer .row:first-child strong {
+    visibility: hidden;
+  }
+}
+@media (max-height: 525px) and (max-width: 940px) {
+  #actionPanel:not([hidden]) + #drawer #feedStatus {
+    display: none;
+  }
+  #actionPanel:not([hidden]) + #drawer {
+    overflow: auto;
+  }
+  #actionPanel:not([hidden]) + #drawer #timeline {
+    min-height: 54px;
+  }
+}

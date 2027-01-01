@@ -292,7 +292,8 @@ function render(i = tab) {
   document.querySelector(".theme").hidden = !c;
   $("readOnly").hidden = !readOnly();
   $("removeSheet").hidden = $("exportSheet").hidden = !c || readOnly();
-  if (readOnly() && i === 5) i = 0;
+  $("actionToggle").hidden = !c || readOnly();
+  if (i === 5) i = 0;
   if (!c) {
     document.body.dataset.theme = "paper";
     document.querySelector("footer").textContent = "АРХИВ　 /　 FE-RB-010";
@@ -312,9 +313,7 @@ function render(i = tab) {
   }
   tab = i;
   header();
-  document.querySelector("nav").innerHTML = (
-    readOnly() ? [0, 1, 3, 6] : [0, 1, 3, 5, 6]
-  )
+  document.querySelector("nav").innerHTML = [0, 1, 3, 6]
     .map((j) => btn(tabs[j], "render(" + j + ")", i === j ? "active" : ""))
     .join("");
   $("page").innerHTML = [
@@ -323,7 +322,7 @@ function render(i = tab) {
     null,
     inventory,
     null,
-    rollPage,
+    null,
     journal,
   ][i]();
   lockFields($("page"));

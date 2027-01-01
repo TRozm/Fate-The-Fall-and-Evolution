@@ -22,6 +22,7 @@ function actor() {
       : "Игрок";
 }
 function updateSpeaker() {
+  closeActions();
   $("speaker").textContent = "От имени · " + actor();
   $("goRoll").hidden = !c || readOnly() || $("sheetView").hidden;
   if (!$("drawer").hidden) drawEvents();
@@ -67,6 +68,7 @@ function feedStatus(error) {
 }
 function showChat(open) {
   $("drawer").hidden = !open;
+  $("restoreChat").hidden = open;
   $("chatToggle").hidden = open;
   $("chatToggle").setAttribute("aria-expanded", String(open));
   $("feedToast").hidden = true;
@@ -242,7 +244,9 @@ document.addEventListener("keydown", (e) => {
   if (
     e.key === "Escape" &&
     !document.querySelector("dialog[open]") &&
-    !$("drawer").hidden
+    !$("actionPanel").hidden
   )
+    closeActions();
+  else if (e.key === "Escape" && !document.querySelector("dialog[open]"))
     showChat(false);
 });

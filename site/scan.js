@@ -1,9 +1,10 @@
-﻿const themes = [
+const themes = [
   ["paper", "Больничная карта"],
   ["night", "Ночная смена"],
   ["military", "Личное дело военного"],
   ["quarantine", "Карантин"],
   ["olympus", "Олимп на районе"],
+  ["passport", "Бумажный паспорт"],
 ];
 const extras = {
   theme: "paper",
@@ -182,4 +183,19 @@ function anatomy() {
    })
    .join("")}</svg>
  ${nodes.map((v, i) => `<button aria-pressed="${selected === i}" onclick="pick(${i})" class="node b${i >> 2}" style="${v[2] ? "right" : "left"}:0;top:${(42 + v[3] * 91) / 5.6}%"><span>${morph[i]}</span> <b>${c.levels[i]}</b></button>`).join("")}</div></div><div id="detail">${detail()}</div></div>`;
+}
+
+function passportHeader(type) {
+  const serial = esc(c.id.slice(0, 8).toUpperCase());
+  return `<div class="passportBand">ПАСПОРТ <span>FE • № ${serial}</span></div>
+  <svg class="passportPhoto" viewBox="0 0 24 28" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#9da392" d="M0 0h24v28H0z"/>
+    <path fill="#666e60" d="M0 19h24v9H0zM0 4h24v1H0zM0 9h24v1H0zM0 14h24v1H0z"/>
+    <path fill="#2c3835" d="M1 28v-4h2v-2h4v-2h2v-3H7v-3H5V6h1V4h2V3h8v1h2v2h1v8h-2v3h-2v3h2v2h4v2h2v4z"/>
+    <path fill="#85897a" d="M7 10h2V8h6V7h1v3h1v5h-1v2h-2v2h-4v-2H8v-2H7zM6 22h2v-2h1v2h1v2h1v3H9v-2H7v-2H6zM15 20h1v2h2v1h-1v2h-2v2h-2v-3h1v-2h1z"/>
+    <path fill="#c6c4a9" d="M8 10h1V8h5v3h-2v4h-2v1H9v-2H8zM10 17h3v1h-3zM9 5h5v1H9z"/>
+    <path fill="#283432" d="M7 11h4v2H9v-1H7zM13 11h4v1h-2v1h-2zM11 14h2v1h-2zM10 16h4v1h-4z"/>
+  </svg>
+  <div class="nameplate"><code>ФАМИЛИЯ И ИМЯ</code><h1>${esc(c.name)}</h1><div class="caption">${type} / СТУПЕНЬ ${scales[c.scale]}</div></div>
+  <div class="visa">КПП • 07<br> ПРОВЕРЕНО</div>`;
 }

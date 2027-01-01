@@ -285,6 +285,7 @@ function bar(n, m) {
   return '<progress value="' + n + '" max="' + m + '"></progress>';
 }
 const illustratedThemes = {
+  passport: ["ПРОПУСКНОЙ ПУНКТ", "Личные данные", "Медосмотр"],
   quarantine: ["ЗОНА КАРАНТИНА", "Досье объекта", "Состояние объекта"],
   olympus: ["ОЛИМП НА РАЙОНЕ", "Личное дело", "Боевой дух"],
 };
@@ -309,7 +310,9 @@ function header() {
     const type =
       c.kind === "monster" ? "МОНСТР" : c.kind === "npc" ? "НПС" : "ПЕРСОНАЖ";
     $("hero").innerHTML =
-      `<div class="banner"><code>${art[0]}</code><h1>${esc(c.name)}</h1><div class="caption">${type}　/　СТУПЕНЬ ${scales[c.scale]}</div></div>`;
+      sheetTheme() === "passport"
+        ? passportHeader(type)
+        : `<div class="banner"><code>${art[0]}</code><h1>${esc(c.name)}</h1><div class="caption">${type}　/　СТУПЕНЬ ${scales[c.scale]}</div></div>`;
     document.querySelector("footer").textContent =
       art[0] + "　/　№ " + c.id.slice(0, 8).toUpperCase();
   } else {

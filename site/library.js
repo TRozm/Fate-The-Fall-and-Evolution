@@ -47,7 +47,7 @@ function route() {
       : "База ДМа · локально";
   document.title =
     (inCharacters() ? "Персонажи · " : inLibrary() ? "База ДМа · " : "") +
-    "Fate:The Fall and Evolution";
+    "Fate: The Fall and Evolution";
   if (browsing()) showCatalog();
   else openRecord(visibleSheets().find((s) => s === c) || visibleSheets()[0]);
   window.scrollTo(0, 0);

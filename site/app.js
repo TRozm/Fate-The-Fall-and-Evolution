@@ -78,8 +78,9 @@ let archiveKey,
   tab = 0,
   remote = false;
 const cap = () => 2 * c.scale + 1,
-  maxEE = () => 50 * 2 ** c.levels[8],
-  limit = () => 5 + 2 * (c.levels[8] + c.levels[9] + c.levels[3]);
+  maxEE = (sheet = c) => 50 * 2 ** sheet.levels[8],
+  limit = (sheet = c) =>
+    5 + 2 * (sheet.levels[8] + sheet.levels[9] + sheet.levels[3]);
 function save(message) {
   if (message) c.log.unshift(new Date().toLocaleString("ru") + " · " + message);
   if (remote) {
@@ -625,6 +626,7 @@ function journal() {
 // A single editor can also open above the evolution and campaign dialogs.
 function editForm(title, content, submit, cancel = "Отмена", danger = false) {
   const box = $("editor");
+  box.classList.remove("builder");
   box.classList.toggle("holographic", $("scan").open);
   box.innerHTML = `<form><h2 id="editorTitle">${esc(title)}</h2>${content}
  <div class="row actions">${cancel ? '<button type="button" id="cancelEdit">' + esc(cancel) + "</button>" : ""}
@@ -677,26 +679,6 @@ function inform(message) {
     "Понятно",
     null,
   );
-}
-async function create() {
-  const data = await editForm(
-    inLibrary() ? "Новый лист" : "Новый персонаж",
-    `${kindSelector()}<label>Имя<input required name="heroName" placeholder="Имя и фамилия" autocomplete="off"></label>
- <div class="row"><label>Возраст<input name="age"></label><label>Группа крови<input name="blood"></label></div>
- <label>Тема листа<select name="theme">${themes.map(([id, label]) => '<option value="' + id + '">' + label + "</option>").join("")}</select></label>`,
-    "Создать",
-  );
-  if (!data) return;
-  c = {
-    ...blank(data.heroName.trim()),
-    kind: data.kind || "player",
-    age: data.age.trim(),
-    blood: data.blood.trim(),
-    theme: data.theme,
-  };
-  list.push(c);
-  save("Создан лист");
-  openRecord(c);
 }
 async function eventNote() {
   const data = await editForm(

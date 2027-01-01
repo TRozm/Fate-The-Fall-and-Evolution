@@ -1,13 +1,69 @@
-<!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fate Evolution • Архив персонажей</title>
-<link rel="stylesheet" href="style.css">
-<header><div class="wrap row"><strong><i>◈</i> FATE <b>EVOLUTION</b></strong><button onclick="cloud()" id="online">☁ Кампания</button></div></header>
-<main class="wrap">
-<div class="row tools"><select id="roster" aria-label="Персонаж" onchange="choose(this.value)"></select>
-<button onclick="create()">＋ Персонаж</button><button onclick="backup()">Экспорт</button><button onclick="upload.click()">Импорт</button><input hidden id="upload" type="file" accept=".json"><small id="status"></small></div>
-<div id="hero"></div>
-<nav></nav><div id="page"></div>
-<footer>АРХИВ ЭВОЛЮЦИИ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer></main>
-<dialog><form method="dialog"><button style="float:right">Закрыть</button></form><div id="popup"></div></dialog>
-<script src="config.js"></script><script src="app.js"></script><script src="cloud.js"></script></html>
+﻿<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Fate:The Fall and Evolution</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap row">
+      <strong>Fate:The Fall and Evolution</strong
+      ><button onclick="cloud()" id="online">Кампания</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="row tools">
+      <select
+        id="roster"
+        aria-label="Персонаж"
+        onchange="choose(this.value)"
+      ></select>
+      <button onclick="create()">＋ Персонаж</button
+      ><button onclick="backup()">Экспорт</button
+      ><button onclick="upload.click()">Импорт</button
+      ><input hidden id="upload" type="file" accept=".json" /><small
+        id="status"
+      ></small>
+      <label class="theme"
+        >Тема листа
+        <select id="theme" onchange="setTheme(this.value)"></select
+      ></label>
+    </div>
+    <article>
+      <div id="hero"></div>
+      <nav></nav>
+      <div id="page"></div>
+      <footer>БОЛЬНИЧНЫЙ АРХИВ　 /　 FE-RB-010　 •　 РЕД. 0.10</footer>
+    </article>
+    <button id="launch" onclick="openScan()" aria-haspopup="dialog">
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 26 26"
+        stroke="currentColor"
+        fill="none"
+      >
+        <path
+          d="M2 9V2H9M17 2H24V9M24 17V24H17M9 24H2V17M0 13H8L11 6L15 20L18 13H26"
+        /></svg
+      >Эволюция
+    </button>
+  </main>
+  <dialog id="noticeBox">
+    <form method="dialog"><button style="float: right">Закрыть</button></form>
+    <div id="popup"></div>
+  </dialog>
+  <dialog id="scan" aria-label="Эволюция">
+    <div class="row scanhead">
+      <code id="identity"></code
+      ><button onclick="closeScan()">Закрыть ×</button>
+    </div>
+    <div id="modes" class="row"></div>
+    <div id="projection"></div>
+  </dialog>
+  <script src="config.js"></script>
+  <script src="scan.js"></script>
+  <script src="app.js"></script>
+  <script src="cloud.js"></script>
+</html>

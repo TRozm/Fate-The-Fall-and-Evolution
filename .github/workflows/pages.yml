@@ -1,4 +1,4 @@
-﻿name: Fate Evolution Pages
+﻿name: Fate:The Fall and Evolution Pages
 on:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: node --check site/app.js && node --check site/cloud.js
+      - run: node --check site/scan.js && node --check site/app.js && node --check site/cloud.js
       - name: Public campaign settings
         env:
           URL: ${{ vars.SUPABASE_URL }}

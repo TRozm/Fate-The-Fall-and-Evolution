@@ -1,0 +1,147 @@
+﻿const themes = [
+  ["paper", "Больничная карта"],
+  ["night", "Ночная смена"],
+];
+const extras = {
+  theme: "paper",
+  age: "",
+  blood: "",
+  mutations: "",
+  powers: "",
+};
+for (const [key, title] of themes)
+  document.getElementById("theme").add(new Option(title, key));
+function setTheme(id) {
+  c.theme = id;
+  save();
+  header();
+}
+function patient() {
+  return `<div class="seal">✚</div><div class="nameplate"><code>МЕДИЦИНСКАЯ КАРТА　 /　 № ${esc(c.id.slice(0, 8).toUpperCase())}</code><h1>${esc(c.name)}</h1><div class="caption">ОТДЕЛЕНИЕ НАБЛЮДЕНИЯ　 •　 ФОРМА 025/У</div></div>
+ <div class="trace"><svg viewBox="0 0 260 70"><path d="M0 39H17q5 -9 10 0H39l4 6 6 -34 7 48 5 -20H75q10 -19 19 0H119q5 -9 10 0H141l4 6 6 -34 7 48 5 -20H177q10 -19 19 0H225q5 -9 10 0H260" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+ <div class="stamp">ЛИЧНОЕ ДЕЛО</div>`;
+}
+let selected = 8,
+  modeIndex = 0;
+const branches = ["Тело", "Разум", "Энергия"];
+// x, y on the anatomical projection, label column and row
+const nodes = [
+  [266, 395, 0, 5],
+  [372, 157, 1, 2],
+  [241, 110, 0, 2],
+  [275, 185, 0, 3],
+  [300, 89, 0, 1],
+  [313, 43, 1, 1],
+  [296, 26, 0, 0],
+  [318, 30, 1, 0],
+  [305, 146, 1, 3],
+  [212, 222, 0, 4],
+  [332, 339, 1, 5],
+  [406, 273, 1, 4],
+];
+function openScan() {
+  selected = 8;
+  modeIndex = 0;
+  $("scan").showModal();
+  project();
+  $("scan").scrollTop = 0;
+}
+function closeScan() {
+  $("scan").close();
+}
+document.getElementById("scan").addEventListener("close", () => render(tab));
+function readings() {
+  $("identity").textContent =
+    "БИОЭФИРНАЯ ДИАГНОСТИКА　 /　 " + c.name + "　 •　 " + scales[c.scale];
+  if ($("meters"))
+    $("meters").innerHTML = [
+      ["Эфир · ЕЭ", c.ee, maxEE()],
+      ["Нагрузка", c.load, limit()],
+      ["Морфологии", sum(c.levels), cap() * 12],
+    ]
+      .map(
+        ([t, n, m]) =>
+          "<div><small>" +
+          t +
+          "</small><br><b>" +
+          n +
+          " / " +
+          m +
+          "</b>" +
+          bar(n, m) +
+          "</div>",
+      )
+      .join("");
+}
+function project(k = modeIndex) {
+  modeIndex = k;
+  $("modes").innerHTML = [
+    "Морфологии",
+    "Сверхсилы",
+    "Мутации",
+    "Ядра",
+    "Ресурсы",
+  ]
+    .map((t, i) => btn(t, "project(" + i + ")", i === k ? "on" : ""))
+    .join("");
+  $("projection").innerHTML =
+    '<div id="meters"></div>' +
+    [anatomy, powers, mutations, cores, resources][k]();
+  readings();
+}
+function powers() {
+  return (
+    "<section><h2>Сверхсилы</h2>" +
+    field("Первичная способность", "ability") +
+    field("Техники, эффекты и ограничения", "powers", "area") +
+    "</section>"
+  );
+}
+function mutations() {
+  return (
+    "<section><h2>Непроизвольные мутации</h2>" +
+    field("Проявления, причины и последствия", "mutations", "area") +
+    "<p>Отмечайте изменения организма после перегрузки по решению ведущего.</p></section>"
+  );
+}
+function resources() {
+  return `<section><h2>Состояние организма</h2><div class="row"><label>Масштаб${select("scale", scales, c.scale, "scaleTo(+this.value)")}</label>${field("Эфир", "ee", "number")}${field("Нагрузка", "load", "number")}</div>
+ <h3>Восстановление ресурсов</h3><div class="row">${select("mode", ["Активность", "Отдых", "Сон"], 1)}${number("hours", "Часы", 1)}${btn("Применить", "rest()")}</div></section>`;
+}
+function pick(i) {
+  selected = i;
+  refreshReadings();
+  $("detail").innerHTML = detail();
+}
+function refreshReadings() {
+  if (!$("map")) return;
+  document.querySelectorAll(".node").forEach((el, i) => {
+    el.setAttribute("aria-pressed", i === selected);
+    el.querySelector("b").textContent = c.levels[i];
+    $("pin" + i).classList.toggle("lit", selected === i);
+  });
+  $("threshold").textContent = "ЕРМ / " + 10 * 2 ** c.levels[selected];
+  $("growth").innerHTML = bar(c.xp[selected], 10 * 2 ** c.levels[selected]);
+}
+function detail() {
+  const n = selected,
+    cost = 10 * 2 ** c.levels[n];
+  return `<section class="b${n >> 2}"><code>${branches[n >> 2].toUpperCase()}　 /　 ПРЕДЕЛ ${cap()}</code><h2>${morph[n]}</h2>
+ <div class="row">${field("Степень", "levels." + n, "number")}${field('<span id="threshold">ЕРМ / ' + cost + "</span>", "xp." + n, "number")}</div>
+ <div id="growth">${bar(c.xp[n], cost)}</div>
+ ${btn("Повысить степень", "promote(" + n + ")")}<h3>Культивация</h3>
+ <div class="row">${number("cycles", "Циклы", 1)}${btn("Начать", "cultivate()", "primary")}</div><p>За цикл · 20 ЕЭ и 10 минут → 1 ЕРМ</p><small>Учтено времени · ${round(c.minutes)} мин</small></section>`;
+}
+function anatomy() {
+  return `<div class="diagnostic"><div><div class="legend">${branches.map((s, i) => '<span class="b' + i + '">● ' + s + "</span>").join("")}</div>
+ <div id="map"><svg viewBox="0 0 600 560" aria-label="Схема тела">
+ <image href="body.svg" width="600" height="560"/>
+ ${nodes
+   .map(([x, y, right, row], i) => {
+     const a = right ? 441 : 159,
+       h = 42 + row * 91;
+     return `<g class="b${i >> 2} ${selected === i ? "lit" : ""}" id="pin${i}" onclick="pick(${i})"><path d="M${a} ${h} H${a + (right ? -25 : 25)} L${x} ${y}" fill="none" stroke="var(--branch)"/><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle cx="${x}" cy="${y}" r="7" stroke="var(--branch)" fill="#081c28"/><circle cx="${x}" cy="${y}" r="3" fill="var(--branch)"/></g>`;
+   })
+   .join("")}</svg>
+ ${nodes.map((v, i) => `<button aria-pressed="${selected === i}" onclick="pick(${i})" class="node b${i >> 2}" style="${v[2] ? "right" : "left"}:0;top:${(42 + v[3] * 91) / 5.6}%"><span>${morph[i]}</span> <b>${c.levels[i]}</b></button>`).join("")}</div></div><div id="detail">${detail()}</div></div>`;
+}

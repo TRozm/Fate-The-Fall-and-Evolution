@@ -30,6 +30,7 @@ function blank(name) {
   return {
     id: crypto.randomUUID(),
     name,
+    ...extras,
     scale: 1,
     ability: "",
     aspects: Array(5).fill(""),
@@ -71,8 +72,9 @@ function demo() {
     notes: "Пример из главы 15. Текущие ресурсы заданы для демонстрации.",
   };
 }
-let list = JSON.parse(localStorage.getItem("fe1") || "null") || [demo()],
-  c = list[0],
+let list = JSON.parse(localStorage.getItem("fe1") || "null") || [demo()];
+list = list.map((sheet) => ({ ...extras, ...sheet }));
+let c = list[0],
   tab = 0,
   remote = false;
 const cap = () => 2 * c.scale + 1,
@@ -113,6 +115,7 @@ function backup() {
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 }
 function validate(v) {
+  v = { ...extras, ...v };
   const num = (x) => Number.isFinite(x) && x >= 0;
   for (const [key, value] of Object.entries(blank("")))
     if (
@@ -253,6 +256,7 @@ function edit(el, path) {
   }
   save();
   header();
+  if (path.startsWith("levels") || path.startsWith("xp")) refreshReadings();
 }
 function bar(n, m) {
   return '<progress value="' + n + '" max="' + m + '"></progress>';
@@ -270,49 +274,40 @@ function header() {
         "</option>",
     )
     .join("");
-  const stat = (title, n, m) =>
-    '<div class="' +
-    (n > m ? "warn" : "") +
-    '"><small>' +
-    title +
-    "</small><em>" +
-    n +
-    (m ? " <small>/ " + m + "</small>" : "") +
-    "</em>" +
-    (m ? bar(n, m) : "") +
-    "</div>";
-  $("hero").innerHTML =
-    `<svg viewBox="-160 -160 320 320" fill="none" stroke="#68eed1">
- <circle r="130" stroke-dasharray="1 7" stroke-width="6"/><circle r="112" opacity=".3"/>
- ${Array.from({ length: 12 }, (_, i) => '<ellipse rx="100" ry="41" transform="rotate(' + i * 15 + ')" opacity=".45"/>').join("")}
- <path d="M-154 0H154M0 -154V154" opacity=".35"/><path d="M0 -56L38 0 0 56 -38 0Z" fill="#144440"/><path d="M0 -41L24 0 0 41 -24 0Z" fill="#63edcb"/><path d="M0 -41V41L24 0Z" fill="#26897e"/></svg>
- <div class="profile"><code>МАСШТАБ ${scales[c.scale]}　 /　 ДОСЬЕ</code><h1>${esc(c.name)}</h1>${esc(c.ability || "Способность не указана")}</div>
- <div class="stats">${stat("Эфир · ЕЭ", c.ee, maxEE()) + stat("Нагрузка", c.load, limit()) + stat("Морфологии", sum(c.levels), 12 * cap()) + stat("Очки судьбы", c.fate)}</div>`;
+
+  document.body.dataset.theme = themes.some(([id]) => id === c.theme)
+    ? c.theme
+    : "paper";
+  $("theme").value = document.body.dataset.theme;
+  $("hero").innerHTML = patient();
+  if ($("scan").open) readings();
 }
 function render(i = tab) {
+  if ($("scan").open) {
+    header();
+    project();
+    return;
+  }
   tab = i;
   header();
-  document.querySelector("nav").innerHTML = tabs
-    .map((t, j) => btn(t, "render(" + j + ")", i === j ? "active" : ""))
+  document.querySelector("nav").innerHTML = [0, 1, 3, 5, 6]
+    .map((j) => btn(tabs[j], "render(" + j + ")", i === j ? "active" : ""))
     .join("");
   $("page").innerHTML = [
     profile,
     competence,
-    evolve,
+    null,
     inventory,
-    cores,
+    null,
     rollPage,
     journal,
   ][i]();
 }
 function profile() {
-  return `<div class="grid"><section><h2>Личное дело</h2><div class="row">${field("Имя", "name")}<label>Масштаб${select("scale", scales, c.scale, "scaleTo(+this.value)")}</label></div>
- ${field("Первичная способность", "ability")}<h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
- <section><h2>Состояние</h2><div class="row">${["Эфир", "Нагрузка", "ОС", "Восстановление"].map((s, i) => field(s, ["ee", "load", "fate", "refresh"][i], "number")).join("")}</div>
- ${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
+  return `<div class="grid"><section><h2>01　Данные пациента</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div><h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
+ <section><h2>02　Клиническая карта</h2><div class="row">${field("Очки судьбы", "fate", "number")}${field("Восстановление", "refresh", "number")}</div>${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
  <h3>Последствия</h3>${[2, 4, 6].map((s, i) => field("−" + s, "wounds." + i)).join("")}
- <h3>Восстановление ресурсов</h3><div class="row">${select("mode", ["Активность", "Отдых", "Сон"], 1)}${number("hours", "Часы", 1)}${btn("Применить", "rest()")}</div>
- ${field("Заметки, мутации и преимущества", "notes", "area")}</section></div>`;
+ ${field("Наблюдения и преимущества", "notes", "area")}</section></div>`;
 }
 function scaleTo(n) {
   if (Math.max(...c.levels) > 2 * n + 1) alert("Степени превышают предел");
@@ -374,36 +369,6 @@ function train(i) {
   save(skills[i] + " +1");
   render();
 }
-function evolve() {
-  return (
-    '<section><h2>Культивация</h2><div class="row">' +
-    select("target", morph) +
-    number("cycles", "Циклы", 1) +
-    btn("Начать", "cultivate()", "primary") +
-    "</div><p>1 цикл = 20 ЕЭ и 10 минут за 1 ЕРМ. Учтено времени · " +
-    c.minutes +
-    " мин. Предел степени · " +
-    cap() +
-    '</p></section><div class="grid" style="margin-top:16px">' +
-    morph
-      .map(
-        (s, i) =>
-          "<section><code>" +
-          ["ТЕЛО", "РАЗУМ", "ЭНЕРГИЯ"][i >> 2] +
-          "</code><h2>" +
-          s +
-          '</h2><div class="row">' +
-          field("Степень", "levels." + i, "number") +
-          field("ЕРМ / " + 10 * 2 ** c.levels[i], "xp." + i, "number") +
-          btn("Повысить", "promote(" + i + ")") +
-          "</div>" +
-          bar(c.xp[i], 10 * 2 ** c.levels[i]) +
-          "</section>",
-      )
-      .join("") +
-    "</div>"
-  );
-}
 function gain(i, n) {
   c.xp[i] = round(c.xp[i] + n);
   while (c.levels[i] < cap() && c.xp[i] >= 10 * 2 ** c.levels[i]) {
@@ -419,7 +384,7 @@ function promote(i) {
   render();
 }
 function cultivate() {
-  let i = read("target"),
+  let i = selected,
     n = read("cycles");
   if (
     n < 1 ||

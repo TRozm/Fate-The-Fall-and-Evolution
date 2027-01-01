@@ -2,6 +2,8 @@
   ["paper", "Больничная карта"],
   ["night", "Ночная смена"],
   ["military", "Личное дело военного"],
+  ["quarantine", "Карантин"],
+  ["olympus", "Олимп на районе"],
 ];
 const extras = {
   theme: "paper",

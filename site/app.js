@@ -284,6 +284,10 @@ function edit(el, path) {
 function bar(n, m) {
   return '<progress value="' + n + '" max="' + m + '"></progress>';
 }
+const illustratedThemes = {
+  quarantine: ["ЗОНА КАРАНТИНА", "Досье объекта", "Состояние объекта"],
+  olympus: ["ОЛИМП НА РАЙОНЕ", "Личное дело", "Боевой дух"],
+};
 function header() {
   $("roster").innerHTML = visibleSheets()
     .map(
@@ -300,14 +304,24 @@ function header() {
 
   document.body.dataset.theme = sheetTheme();
   $("theme").value = document.body.dataset.theme;
-  document.querySelector("footer").textContent =
-    (sheetTheme() === "military"
-      ? "АРХИВ ЛИЧНОГО СОСТАВА"
-      : "БОЛЬНИЧНЫЙ АРХИВ") + "　 /　 FE-RB-010　 •　 РЕД. 0.10";
-  $("hero").innerHTML = compact() ? quickHeader() : patient();
-  if (compact())
+  const art = illustratedThemes[sheetTheme()];
+  if (art) {
+    const type =
+      c.kind === "monster" ? "МОНСТР" : c.kind === "npc" ? "НПС" : "ПЕРСОНАЖ";
+    $("hero").innerHTML =
+      `<div class="banner"><code>${art[0]}</code><h1>${esc(c.name)}</h1><div class="caption">${type}　/　СТУПЕНЬ ${scales[c.scale]}</div></div>`;
     document.querySelector("footer").textContent =
-      "АРХИВ ДМА　 /　 КРАТКИЙ ЛИСТ";
+      art[0] + "　/　№ " + c.id.slice(0, 8).toUpperCase();
+  } else {
+    document.querySelector("footer").textContent =
+      (sheetTheme() === "military"
+        ? "АРХИВ ЛИЧНОГО СОСТАВА"
+        : "БОЛЬНИЧНЫЙ АРХИВ") + "　 /　 FE-RB-010　 •　 РЕД. 0.10";
+    $("hero").innerHTML = compact() ? quickHeader() : patient();
+    if (compact())
+      document.querySelector("footer").textContent =
+        "АРХИВ ДМА　 /　 КРАТКИЙ ЛИСТ";
+  }
   if ($("scan").open) readings();
 }
 function render(i = tab) {
@@ -369,8 +383,8 @@ function render(i = tab) {
 }
 function profile() {
   const military = sheetTheme() === "military";
-  return `<div class="grid"><section><h2>01　${military ? "Учётные данные" : "Данные пациента"}</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div>${military ? '<div class="row serviceFields">' + field("Звание", "rank") + field("Позывной", "callsign") + field("Подразделение", "unit") + "</div>" : ""}<h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
- <section><h2>02　${military ? "Боевое состояние" : "Клиническая карта"}</h2><div class="row">${field("Очки судьбы", "fate", "number")}${field("Восстановление", "refresh", "number")}</div>${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
+  return `<div class="grid"><section><h2>01　${military ? "Учётные данные" : (illustratedThemes[sheetTheme()]?.[1] ?? "Данные пациента")}</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div>${military ? '<div class="row serviceFields">' + field("Звание", "rank") + field("Позывной", "callsign") + field("Подразделение", "unit") + "</div>" : ""}<h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
+ <section><h2>02　${military ? "Боевое состояние" : (illustratedThemes[sheetTheme()]?.[2] ?? "Клиническая карта")}</h2><div class="row">${field("Очки судьбы", "fate", "number")}${field("Восстановление", "refresh", "number")}</div>${["Физический", "Ментальный"].map((s, j) => "<h3>" + s + ' стресс</h3><div class="row">' + Array.from({ length: c.levels[j ? 7 : 3] + 2 }, (_, k) => btn(k + 1, "stress(" + j + "," + (k + 1) + ")", c.stress[j].includes(k + 1) ? "on" : "")).join("") + "</div>").join("")}
  <h3>Последствия</h3>${[2, 4, 6].map((s, i) => field("−" + s, "wounds." + i)).join("")}
  ${field("Наблюдения и преимущества", "notes", "area")}</section></div>`;
 }

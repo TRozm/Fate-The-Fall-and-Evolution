@@ -1735,3 +1735,135 @@ body:has(.quickPage) #feedToast {
     left: 14px;
   }
 }
+
+body[data-theme="quarantine"] {
+  --paper: #171516;
+  --ink: #fff1de;
+  --fine: #d9c6b9;
+  --rule: #69433f;
+  --accent: #ff7866;
+  --fill: #ff5849;
+  --light: #160d0c;
+  --art: url("quarantine.jpg");
+  --trim: repeating-linear-gradient(125deg, #d73526 0 11px, #180d0c 11px 22px);
+  background: radial-gradient(ellipse at top, #451715, #090808 80%) fixed;
+}
+body[data-theme="olympus"] {
+  --paper: #18162a;
+  --ink: #fffaff;
+  --fine: #d7d3ef;
+  --rule: #524c78;
+  --accent: #57f4e2;
+  --fill: #ffdf39;
+  --light: #141020;
+  --art: url("olympus.jpg");
+  --trim: linear-gradient(105deg, #ff2693 0 32%, #ffdf39 32% 65%, #57f4e2 65%);
+  background:
+    radial-gradient(ellipse at top left, #401944, transparent 65%),
+    #0c1023 fixed;
+}
+body:is([data-theme="quarantine"], [data-theme="olympus"]) {
+  header {
+    background: #0c0b11;
+    border-color: var(--rule);
+  }
+  header button,
+  .tools button,
+  .tools select {
+    background: var(--paper);
+    border-color: var(--rule);
+  }
+  article {
+    background: var(--paper);
+    box-shadow: 0 12px 40px #0009;
+    border: 1px solid var(--rule);
+  }
+  #hero {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 0;
+    min-height: clamp(180px, 23vw, 265px);
+    padding: 0;
+    border: 0;
+    background:
+      linear-gradient(90deg, #080709 0%, #080709ea 29%, transparent 63%),
+      var(--art) right center / 73% auto no-repeat,
+      #080709;
+    position: relative;
+  }
+  #hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: var(--trim);
+  }
+  .banner {
+    padding: 25px 3%;
+    width: 58%;
+    text-transform: uppercase;
+  }
+  .banner code {
+    display: inline-block;
+    background: var(--fill);
+    color: var(--light);
+    padding: 4px 9px;
+  }
+  .banner .caption {
+    color: white;
+    text-shadow: 0 1px 4px black;
+  }
+  h1 {
+    font: 900 clamp(28px, 4vw, 52px)/1 system-ui;
+    letter-spacing: -0.035em;
+    margin: 14px 0;
+    text-shadow: 0 3px 7px black;
+  }
+  article section {
+    background: #0002;
+    border-top: 3px solid var(--accent);
+  }
+  article h2 {
+    font: 800 18px/1.25 system-ui;
+    text-transform: uppercase;
+  }
+  article :is(input, textarea, select) {
+    background: #09091070;
+    color: var(--ink);
+  }
+  article option {
+    background: var(--paper);
+  }
+  @media (max-width: 740px) {
+    #hero {
+      background:
+        linear-gradient(0deg, #080709 0%, #080709f5 22%, transparent 63%),
+        var(--art) center top / 100% auto no-repeat,
+        #080709;
+    }
+    .banner {
+      width: 100%;
+      padding: 32% 14px 24px;
+    }
+  }
+}
+body[data-theme="olympus"] {
+  .banner code {
+    transform: rotate(-3deg);
+    box-shadow: 4px 3px #ff2693;
+  }
+  h1 {
+    font-style: italic;
+    text-shadow:
+      -2px -1px #1fdaca,
+      3px 3px #ed187f,
+      5px 6px #100e1e;
+  }
+  article h2 {
+    font-style: italic;
+    border-color: #ff2693;
+  }
+  article section {
+    box-shadow: 4px 4px #ff269364;
+  }
+}

@@ -164,6 +164,7 @@ async function sync(write) {
     const path = "/rest/v1/sheets";
     if (write) {
       for (const sheet of list) {
+        if (readOnly(sheet)) continue;
         const prev = versions.get(sheet.id);
         if (prev?.json === JSON.stringify(sheet)) continue;
         const rows = prev

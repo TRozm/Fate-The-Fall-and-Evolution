@@ -279,13 +279,16 @@ function header() {
   if ($("scan").open) readings();
 }
 function render(i = tab) {
-  if (inLibrary() && !c) {
+  if (browsing() && !c) {
     showCatalog();
     return;
   }
   for (const id of ["roster", "removeSheet", "exportSheet", "launch"])
     $(id).hidden = !c;
-  document.querySelector(".theme").hidden = !c;
+  document.querySelector(".theme").hidden = !c || readOnly();
+  $("readOnly").hidden = !readOnly();
+  $("removeSheet").hidden = $("exportSheet").hidden = !c || readOnly();
+  if (readOnly() && i === 5) i = 0;
   if (!c) {
     $("roster").innerHTML = "";
     $("hero").innerHTML =
@@ -303,7 +306,9 @@ function render(i = tab) {
   }
   tab = i;
   header();
-  document.querySelector("nav").innerHTML = [0, 1, 3, 5, 6]
+  document.querySelector("nav").innerHTML = (
+    readOnly() ? [0, 1, 3, 6] : [0, 1, 3, 5, 6]
+  )
     .map((j) => btn(tabs[j], "render(" + j + ")", i === j ? "active" : ""))
     .join("");
   $("page").innerHTML = [
@@ -315,6 +320,7 @@ function render(i = tab) {
     rollPage,
     journal,
   ][i]();
+  lockFields($("page"));
 }
 function profile() {
   return `<div class="grid"><section><h2>01　Данные пациента</h2><div class="row">${field("Фамилия и имя", "name")}${field("Возраст", "age")}${field("Группа крови", "blood")}</div><h3>Аспекты</h3>${["Концепция", "Проблема", "Связь", "Прошлое", "Особенность"].map((s, i) => field(s, "aspects." + i)).join("")}${field("Трюки и техники", "tricks", "area")}</section>
@@ -742,6 +748,7 @@ async function dropEntry(core, i) {
   }
 }
 async function removeCharacter() {
+  if (readOnly()) return;
   const sheet = c,
     prev = remote && versions.get(sheet.id);
   const ok = await editForm(
@@ -776,7 +783,7 @@ async function removeCharacter() {
     }
     if (!remote) localStorage.setItem(archiveKey, JSON.stringify(next));
     list = next;
-    c = inLibrary() ? undefined : visibleSheets()[0];
+    c = browsing() ? undefined : visibleSheets()[0];
     if (remote)
       dirty = list.some((s) => versions.get(s.id)?.json !== JSON.stringify(s));
     $("status").textContent = dirty

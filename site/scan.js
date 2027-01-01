@@ -88,6 +88,7 @@ function project(k = modeIndex) {
     '<div id="meters"></div>' +
     [anatomy, powers, mutations, cores, resources][k]();
   readings();
+  lockFields($("projection"));
 }
 function powers() {
   return (
@@ -112,6 +113,7 @@ function pick(i) {
   selected = i;
   refreshReadings();
   $("detail").innerHTML = detail();
+  lockFields($("detail"));
 }
 function refreshReadings() {
   if (!$("map")) return;

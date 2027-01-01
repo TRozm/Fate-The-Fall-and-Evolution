@@ -9,7 +9,13 @@
   <header>
     <div class="wrap row">
       <strong>Fate:The Fall and Evolution</strong>
-      <button hidden id="dmLink" onclick="navigate(!inLibrary())">
+      <button
+        id="charactersLink"
+        onclick="navigate(inCharacters() ? '' : 'characters')"
+      >
+        Персонажи
+      </button>
+      <button hidden id="dmLink" onclick="navigate(inLibrary() ? '' : 'dm')">
         База ДМа
       </button>
       <button onclick="cloud()" id="online">Кампания</button>
@@ -41,9 +47,12 @@
       <div id="records"></div>
     </section>
     <div id="sheetView">
-      <button hidden id="backCatalog" onclick="navigate(true)">
+      <button hidden id="backCatalog" onclick="showCatalog()">
         ← К базе листов
       </button>
+      <div id="readOnly" hidden>
+        Персонаж другого участника · Только просмотр
+      </div>
       <div class="row tools">
         <select
           id="roster"

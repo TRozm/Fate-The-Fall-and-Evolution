@@ -34,4 +34,12 @@ with check (exists (
   select 1 from public.party p where p.id=auth.uid() and
   (p.dm or (owner_id=p.id and coalesce(sheet->>'kind','player')='player'))
 ) and coalesce(sheet->>'kind','player') in ('player','npc','monster'));
+
+-- Members can also read other players' characters. Only sheet_access grants writes.
+drop policy if exists read_characters on public.sheets;
+create policy read_characters on public.sheets for select to authenticated
+using (
+  coalesce(sheet->>'kind','player')='player'
+  and exists (select 1 from public.party where id=auth.uid())
+);
 commit;

@@ -42,4 +42,26 @@ using (
   coalesce(sheet->>'kind','player')='player'
   and exists (select 1 from public.party where id=auth.uid())
 );
+
+-- Append-only session chat and rolls. Keep history when a sheet is removed.
+create table if not exists public.campaign_feed (
+  seq bigint generated always as identity primary key,
+  id uuid not null unique,
+  author uuid not null default auth.uid(),
+  created_at timestamptz not null default now(),
+  actor text not null check (char_length(actor) between 1 and 120),
+  category text not null check (category in ('roll','chat')),
+  body text not null check (char_length(body) between 1 and 4000),
+  attack integer,
+  weapon integer check (weapon >= 0)
+);
+alter table public.campaign_feed enable row level security;
+revoke all on public.campaign_feed from public, anon, authenticated;
+grant select, insert(id,actor,category,body,attack,weapon) on public.campaign_feed to authenticated;
+drop policy if exists feed_read on public.campaign_feed;
+drop policy if exists feed_post on public.campaign_feed;
+create policy feed_read on public.campaign_feed for select to authenticated
+using (exists (select 1 from public.party where id=auth.uid()));
+create policy feed_post on public.campaign_feed for insert to authenticated
+with check (author=auth.uid() and exists (select 1 from public.party where id=auth.uid()));
 commit;

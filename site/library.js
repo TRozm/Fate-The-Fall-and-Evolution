@@ -79,6 +79,7 @@ function showCatalog() {
     ? "ДМ　 /　 АРХИВ КАМПАНИИ"
     : "ЛОКАЛЬНЫЙ АРХИВ　 /　 БЕЗ РАЗГРАНИЧЕНИЯ ПРАВ";
   $("sheetView").hidden = true;
+  updateSpeaker();
   $("library").hidden = false;
   if (inCharacters())
     $("accessType").textContent = remote

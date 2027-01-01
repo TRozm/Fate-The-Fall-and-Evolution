@@ -2,7 +2,26 @@ let session,
   dirty = false,
   busy = false;
 const versions = new Map();
+let renewing;
+async function refreshSession() {
+  const key = "fe:refresh:" + settings.url + ":" + archiveKey;
+  const next = await api("/auth/v1/token?grant_type=refresh_token", {
+    refresh_token: localStorage.getItem(key),
+  });
+  if (next.user.id !== session.user.id)
+    throw Error("Сессия изменилась. Подключитесь заново.");
+  localStorage.setItem(key, next.refresh_token);
+  session = next;
+}
 async function api(path, body, method = body ? "POST" : "GET") {
+  if (
+    session?.expires_at &&
+    session.expires_at * 1000 < Date.now() + 60000 &&
+    !path.startsWith("/auth/")
+  ) {
+    renewing ??= refreshSession().finally(() => (renewing = null));
+    await renewing;
+  }
   const res = await fetch(settings.url + path, {
     method,
     headers: {
@@ -221,6 +240,7 @@ async function sync(write) {
           '<button id="push" class="primary" onclick="sync(true)">Сохранить в кампанию</button>',
         );
       route();
+      startFeed();
     }
     dirty = false;
     sessionStorage.setItem("fe:cloud", "1");
@@ -240,3 +260,4 @@ async function sync(write) {
 }
 
 start();
+if (!remote) startFeed();

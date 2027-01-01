@@ -252,6 +252,7 @@ function edit(el, path) {
   }
   save();
   header();
+  updateSpeaker();
   if (path.startsWith("levels") || path.startsWith("xp")) refreshReadings();
 }
 function bar(n, m) {
@@ -279,6 +280,7 @@ function header() {
   if ($("scan").open) readings();
 }
 function render(i = tab) {
+  updateSpeaker();
   if (browsing() && !c) {
     showCatalog();
     return;
@@ -540,6 +542,7 @@ function dice(skill, m, bonus, dc) {
     d = sum(a) + s + l + bonus - dc;
   return {
     d,
+    total: d + dc,
     text:
       "[" +
       a.map((n) => ["−", "0", "+"][n + 1]).join(" ") +
@@ -575,6 +578,7 @@ async function absorb(i) {
   if (!(p > 0 && p <= x.left) || (way !== 2 && c.levels[j] >= cap()))
     return inform("Проверьте остаток ядра и предел морфологии");
   const r = dice(12, 11, 0, dc);
+  postRoll("Ассимиляция", r.text);
   c.load = load;
   x.left = round(x.left - p);
   let ok =
@@ -604,22 +608,6 @@ async function absorb(i) {
   save(msg);
   render();
   $("popup").innerHTML = "<p>" + esc(msg) + "</p>";
-}
-function rollPage() {
-  return (
-    '<section><h2>Проверка 4dF</h2><div class="row">' +
-    select("skill", skills) +
-    select("body", ["Без морфологии", ...morph]) +
-    number("bonus", "Трюки и призывы") +
-    number("dc", "Сопротивление") +
-    btn("Бросить", "roll()", "primary") +
-    '</div><h3 id="result"></h3></section>'
-  );
-}
-function roll() {
-  let r = dice(read("skill"), read("body") - 1, read("bonus"), read("dc"));
-  $("result").textContent = r.text;
-  save(r.text);
 }
 function journal() {
   return (

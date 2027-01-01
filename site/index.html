@@ -92,6 +92,53 @@
         >Эволюция
       </button>
     </div>
+    <button
+      id="feedToast"
+      hidden
+      onclick="
+        feedMode(0);
+        showChat(true);
+      "
+      aria-live="polite"
+    ></button>
+    <button
+      id="chatToggle"
+      aria-controls="drawer"
+      aria-expanded="false"
+      onclick="showChat(true)"
+    >
+      Чат и броски <b id="unread"></b>
+    </button>
+    <aside hidden id="drawer" aria-label="Общий журнал">
+      <div class="row">
+        <strong>Чат и броски</strong
+        ><button onclick="showChat(false)" aria-label="Закрыть чат">×</button>
+      </div>
+      <div class="row" id="feedModes">
+        <button onclick="feedMode(0)">Все</button
+        ><button onclick="feedMode(1)">Броски</button
+        ><button onclick="feedMode(2)">Чат</button>
+      </div>
+      <small id="feedStatus" role="status"></small>
+      <button id="retryFeed" hidden onclick="flushFeed()">
+        Повторить отправку
+      </button>
+      <div id="timeline" role="log" aria-live="polite"></div>
+      <div class="row">
+        <small id="speaker"></small
+        ><button id="goRoll" onclick="goRoll()">Бросить 4dF</button>
+      </div>
+      <form id="compose">
+        <textarea
+          maxlength="2000"
+          aria-label="Сообщение"
+          placeholder="Сообщение…"
+          rows="2"
+          required
+        ></textarea
+        ><button class="primary">Отправить</button>
+      </form>
+    </aside>
   </main>
   <dialog id="noticeBox">
     <form method="dialog"><button style="float: right">Закрыть</button></form>
@@ -111,5 +158,7 @@
   <script src="app.js"></script>
   <script src="builder.js"></script>
   <script src="library.js"></script>
+  <script src="rolls.js"></script>
+  <script src="feed.js"></script>
   <script src="cloud.js"></script>
 </html>

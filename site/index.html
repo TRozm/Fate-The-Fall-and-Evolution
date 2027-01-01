@@ -20,7 +20,9 @@
         onchange="choose(this.value)"
       ></select>
       <button onclick="create()">＋ Персонаж</button
-      ><button onclick="backup()">Экспорт</button
+      ><button id="removeSheet" onclick="removeCharacter()">
+        Удалить персонажа</button
+      ><button id="exportSheet" onclick="backup()">Экспорт</button
       ><button onclick="upload.click()">Импорт</button
       ><input hidden id="upload" type="file" accept=".json" /><small
         id="status"
@@ -54,6 +56,7 @@
     <form method="dialog"><button style="float: right">Закрыть</button></form>
     <div id="popup"></div>
   </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle"></dialog>
   <dialog id="scan" aria-label="Эволюция">
     <div class="row scanhead">
       <code id="identity"></code

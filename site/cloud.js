@@ -50,8 +50,18 @@ async function login() {
     $("notice").textContent = e.message;
   }
 }
-function logout() {
-  if (!dirty || confirm("Выйти без сохранения изменений?")) location.reload();
+async function logout() {
+  if (
+    !dirty ||
+    (await ask(
+      "Выйти из кампании?",
+      "Несохранённые изменения будут потеряны.",
+      "Выйти",
+    ))
+  ) {
+    dirty = false;
+    location.reload();
+  }
 }
 window.onbeforeunload = (e) => {
   if (dirty) {
@@ -64,7 +74,11 @@ async function sync(write) {
     busy ||
     (!write &&
       dirty &&
-      !confirm("Заменить несохранённые изменения данными из кампании?"))
+      !(await ask(
+        "Обновить список?",
+        "Несохранённые изменения заменятся данными кампании.",
+        "Обновить",
+      )))
   )
     return;
   busy = true;
@@ -98,8 +112,8 @@ async function sync(write) {
       rows.forEach((r, i) =>
         versions.set(r.id, { rev: r.revision, json: JSON.stringify(next[i]) }),
       );
-      list = next.length ? next : [blank("Новый персонаж")];
-      c = list.find((s) => s.id === c.id) || list[0];
+      list = next;
+      c = list.find((s) => s.id === c?.id) || list[0];
       remote = true;
       $("online").textContent = "Кампания";
       if (!$("push"))
@@ -109,7 +123,7 @@ async function sync(write) {
         );
       render(0);
     }
-    dirty = !versions.size;
+    dirty = false;
     $("status").textContent = dirty
       ? "Новый лист • сохраните в кампанию"
       : "✓ В кампании";

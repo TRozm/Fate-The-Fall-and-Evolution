@@ -98,15 +98,6 @@ function choose(id) {
   c = list.find((v) => v.id === id);
   render(0);
 }
-function create() {
-  let name = prompt("Имя нового персонажа");
-  if (name?.trim()) {
-    c = blank(name.trim());
-    list.push(c);
-    save("Создан лист");
-    render(0);
-  }
-}
 function backup() {
   const link = document.createElement("a");
   link.download = c.name + ".json";
@@ -160,7 +151,7 @@ $("upload").onchange = async (e) => {
     save("Импорт копии");
     render(0);
   } catch (err) {
-    alert(err.message);
+    inform(err.message);
   } finally {
     e.target.value = "";
   }
@@ -241,7 +232,7 @@ function edit(el, path) {
         !Number.isInteger(v)))
   ) {
     el.value = obj[key];
-    return alert("Проверьте значение и пределы листа");
+    return inform("Проверьте значение и пределы листа");
   }
   if (path === "name" && !v.trim()) {
     el.value = c.name;
@@ -283,6 +274,19 @@ function header() {
   if ($("scan").open) readings();
 }
 function render(i = tab) {
+  for (const id of ["roster", "removeSheet", "exportSheet", "launch"])
+    $(id).hidden = !c;
+  document.querySelector(".theme").hidden = !c;
+  if (!c) {
+    $("roster").innerHTML = "";
+    $("hero").innerHTML =
+      '<div class="nameplate"><code>БОЛЬНИЧНЫЙ АРХИВ</code><h1>Нет персонажей</h1></div>';
+    document.querySelector("nav").innerHTML = "";
+    $("page").innerHTML =
+      "<p>Создайте персонажа или импортируйте сохранённый лист.</p>" +
+      btn("Создать персонажа", "create()", "primary");
+    return;
+  }
   if ($("scan").open) {
     header();
     project();
@@ -310,7 +314,7 @@ function profile() {
  ${field("Наблюдения и преимущества", "notes", "area")}</section></div>`;
 }
 function scaleTo(n) {
-  if (Math.max(...c.levels) > 2 * n + 1) alert("Степени превышают предел");
+  if (Math.max(...c.levels) > 2 * n + 1) inform("Степени превышают предел");
   else {
     c.scale = n;
     save("Масштаб " + scales[n]);
@@ -356,14 +360,14 @@ function competence() {
   );
 }
 function trade() {
-  if (c.minor < 5) return alert("Нужно пять вех");
+  if (c.minor < 5) return inform("Нужно пять вех");
   c.minor -= 5;
   c.points++;
   save("Обмен пяти вех");
   render();
 }
 function train(i) {
-  if (!c.points) return alert("Нет очков навыков");
+  if (!c.points) return inform("Нет очков навыков");
   c.points--;
   c.skills[i]++;
   save(skills[i] + " +1");
@@ -378,7 +382,7 @@ function gain(i, n) {
 }
 function promote(i) {
   if (c.levels[i] >= cap() || c.xp[i] < 10 * 2 ** c.levels[i])
-    return alert("Достигнут предел или недостаточно ЕРМ");
+    return inform("Достигнут предел или недостаточно ЕРМ");
   gain(i, 0);
   save("Повышение · " + morph[i]);
   render();
@@ -393,7 +397,7 @@ function cultivate() {
     c.levels[i] >= cap() ||
     n > Math.ceil(10 * (2 ** cap() - 2 ** c.levels[i]) - c.xp[i])
   )
-    return alert("Проверьте число циклов, запас Эфира и предел масштаба");
+    return inform("Проверьте число циклов, запас Эфира и предел масштаба");
   c.ee = round(c.ee - n * 20);
   c.minutes += n * 10;
   gain(i, n);
@@ -413,30 +417,13 @@ function inventory() {
           '<div class="line row">' +
           field("Предмет", "items." + i + ".name") +
           field("Количество", "items." + i + ".qty", "number") +
-          field("Свойства и рейтинги", "items." + i + ".info") +
+          field("Свойства и рейтинги", "items." + i + ".info", "area") +
           btn("Удалить", "dropEntry(false," + i + ")") +
           "</div>",
       )
       .join("") +
     "</section>"
   );
-}
-function addEntry(core) {
-  const name = prompt(core ? "Название ядра" : "Название предмета");
-  if (!name?.trim()) return;
-  if (core)
-    c.cores.push({ name, rank: 1, left: 100, match: 2, base: 10, info: "" });
-  else c.items.push({ name, qty: 1, info: "" });
-  save("Добавлено · " + name);
-  render();
-}
-function dropEntry(core, i) {
-  let a = core ? c.cores : c.items;
-  if (confirm("Удалить " + a[i].name + "?")) {
-    save("Удалено · " + a[i].name);
-    a.splice(i, 1);
-    render();
-  }
 }
 const matches = ["Идеальная", "Высокая", "Нормальная", "Слабая", "Конфликтная"];
 function cores() {
@@ -468,7 +455,7 @@ function cores() {
             "c.cores[" + i + "].match=+this.value;save()",
           ) +
           "</label></div>" +
-          field("Свойства и направления", path + "info") +
+          field("Свойства и направления", path + "info", "area") +
           '<div class="row">' +
           btn("Ассимиляция", "portion(" + i + ")", "primary") +
           btn("Удалить", "dropEntry(true," + i + ")") +
@@ -566,17 +553,23 @@ function dice(skill, m, bonus, dc) {
             : "Успех со стилем"),
   };
 }
-function absorb(i) {
+async function absorb(i) {
   const x = c.cores[i],
     { p, way, load, dc, xp } = preview(i),
     j = read("dest");
   if (!(p > 0 && p <= x.left) || (way !== 2 && c.levels[j] >= cap()))
-    return alert("Проверьте остаток ядра и предел морфологии");
+    return inform("Проверьте остаток ядра и предел морфологии");
   const r = dice(12, 11, 0, dc);
   c.load = load;
   x.left = round(x.left - p);
   let ok =
-    r.d >= 0 || confirm(r.text + "\nВедущий разрешает успех серьёзной ценой?");
+    r.d >= 0 ||
+    (await ask(
+      "Успех серьёзной ценой?",
+      r.text + "\nВедущий разрешает успех?",
+      "Да",
+      "Нет",
+    ));
   if (ok && way !== 2) gain(j, xp);
   let msg =
     x.name +
@@ -590,7 +583,7 @@ function absorb(i) {
     (!ok
       ? "Без ЕРМ"
       : way === 2
-        ? "Открытая ассимиляция. Запишите свойство в досье"
+        ? "Открытая ассимиляция. Запишите свойство в разделе «Сверхсилы»"
         : morph[j] + " +" + xp + " ЕРМ") +
     (ok && r.d <= 0 ? " · согласуйте цену с ведущим" : "");
   save(msg);
@@ -617,16 +610,197 @@ function journal() {
   return (
     "<section><h2>Журнал персонажа</h2>" +
     btn("＋ Событие", "eventNote()") +
-    c.log.map((t) => '<div class="line">' + esc(t) + "</div>").join("") +
+    c.log.map((t) => '<div class="line event">' + esc(t) + "</div>").join("") +
     "</section>"
   );
 }
-function eventNote() {
-  let t = prompt("Событие сессии");
-  if (t) {
-    save(t);
+save();
+render();
+
+// A single editor can also open above the evolution and campaign dialogs.
+function editForm(title, content, submit, cancel = "Отмена", danger = false) {
+  const box = $("editor");
+  box.classList.toggle("holographic", $("scan").open);
+  box.innerHTML = `<form><h2 id="editorTitle">${esc(title)}</h2>${content}
+ <div class="row actions">${cancel ? '<button type="button" id="cancelEdit">' + esc(cancel) + "</button>" : ""}
+ <button type="submit" class="${danger ? "danger" : "primary"}">${esc(submit)}</button></div></form>`;
+  const form = box.querySelector("form");
+  return new Promise((resolve) => {
+    let result = null;
+    box.onclose = () => {
+      box.onclose = null;
+      resolve(result);
+    };
+    if (cancel) $("cancelEdit").onclick = () => box.close();
+    form.noValidate = true;
+    const error = document.createElement("p");
+    error.setAttribute("role", "alert");
+    form.querySelector(".actions").before(error);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      for (const el of form.querySelectorAll("[required]")) {
+        if (!el.value.trim() || !el.validity.valid) {
+          error.textContent =
+            el.type === "number"
+              ? "Укажите целое количество от 1."
+              : "Заполните поле «" +
+                el.closest("label").textContent.trim() +
+                "».";
+          el.focus();
+          el.oninput = () => (error.textContent = "");
+          return;
+        }
+      }
+      result = Object.fromEntries(new FormData(form));
+      box.close();
+    };
+    box.showModal();
+    (
+      form.querySelector("[required]") ||
+      $("cancelEdit") ||
+      form.querySelector("button")
+    ).focus();
+  });
+}
+function ask(title, text, yes, no = "Отмена", danger = false) {
+  return editForm(title, "<p>" + esc(text) + "</p>", yes, no, danger);
+}
+function inform(message) {
+  return editForm(
+    "Проверьте данные",
+    "<p>" + esc(message) + "</p>",
+    "Понятно",
+    null,
+  );
+}
+async function create() {
+  const data = await editForm(
+    "Новый персонаж",
+    `<label>Имя персонажа<input required name="heroName" placeholder="Имя и фамилия" autocomplete="off"></label>
+ <div class="row"><label>Возраст<input name="age"></label><label>Группа крови<input name="blood"></label></div>
+ <label>Тема листа<select name="theme">${themes.map(([id, label]) => '<option value="' + id + '">' + label + "</option>").join("")}</select></label>`,
+    "Создать",
+  );
+  if (!data) return;
+  c = {
+    ...blank(data.heroName.trim()),
+    age: data.age.trim(),
+    blood: data.blood.trim(),
+    theme: data.theme,
+  };
+  list.push(c);
+  save("Создан лист");
+  render(0);
+}
+async function eventNote() {
+  const data = await editForm(
+    "Событие сессии",
+    `<label>Заголовок (необязательно)<input name="title" placeholder="Например, встреча в больнице"></label>
+ <label>Описание<textarea name="story" required placeholder="Что произошло?"></textarea></label>`,
+    "Записать в журнал",
+  );
+  if (data) {
+    save([data.title.trim(), data.story.trim()].filter(Boolean).join("\n"));
     render();
   }
 }
-save();
-render();
+async function addEntry(core) {
+  const data = await editForm(
+    core ? "Новое ядро" : "Новый предмет",
+    `<label>Название<input required name="entryName"></label>
+ ${
+   core
+     ? '<label>Масштаб<select name="rank">' +
+       scales
+         .slice(1)
+         .map((s, i) => '<option value="' + (i + 1) + '">' + s + "</option>")
+         .join("") +
+       "</select></label>"
+     : '<label>Количество<input name="qty" type="number" min="1" value="1" required></label>'
+ }
+ <label>${core ? "Свойства и направления" : "Свойства и рейтинги"}<textarea name="info"></textarea></label>`,
+    "Добавить",
+  );
+  if (!data) return;
+  const name = data.entryName.trim(),
+    info = data.info.trim();
+  if (core)
+    c.cores.push({
+      name,
+      info,
+      rank: +data.rank,
+      left: 100,
+      match: 2,
+      base: 10 * 4 ** (data.rank - 1),
+    });
+  else c.items.push({ name, info, qty: +data.qty });
+  save("Добавлено · " + name);
+  render();
+}
+async function dropEntry(core, i) {
+  const a = core ? c.cores : c.items;
+  if (
+    await ask(
+      core ? "Удалить ядро?" : "Удалить предмет?",
+      a[i].name,
+      "Удалить",
+      "Отмена",
+      true,
+    )
+  ) {
+    save("Удалено · " + a[i].name);
+    a.splice(i, 1);
+    render();
+  }
+}
+async function removeCharacter() {
+  const sheet = c,
+    prev = remote && versions.get(sheet.id);
+  const ok = await editForm(
+    "Удалить персонажа?",
+    "<p>Лист «" +
+      esc(sheet.name) +
+      "», его инвентарь, ядра и журнал будут удалены " +
+      (prev ? "из кампании для всех участников" : "из текущего архива") +
+      '. Отменить это действие нельзя.</p><button type="button" onclick="backup()">Скачать копию JSON</button>',
+    "Удалить",
+    "Отмена",
+    true,
+  );
+  if (!ok || busy || sheet !== c) return;
+  busy = true;
+  document.querySelector("main").inert = true;
+  $("online").disabled = true;
+  if ($("push")) $("push").disabled = true;
+  try {
+    const next = list.filter((s) => s !== sheet);
+    if (prev) {
+      const rows = await api(
+        "/rest/v1/sheets?id=eq." + sheet.id + "&revision=eq." + prev.rev,
+        undefined,
+        "DELETE",
+      );
+      if (!rows.length)
+        throw Error(
+          "Лист изменён или у вас нет прав на удаление. Обновите список кампании.",
+        );
+      versions.delete(sheet.id);
+    }
+    if (!remote) localStorage.setItem("fe1", JSON.stringify(next));
+    list = next;
+    c = list[0];
+    if (remote)
+      dirty = list.some((s) => versions.get(s.id)?.json !== JSON.stringify(s));
+    $("status").textContent = dirty
+      ? "Есть изменения • сохраните в кампанию"
+      : "Персонаж удалён";
+    render(0);
+  } catch (err) {
+    inform("Не удалось удалить лист. " + err.message);
+  } finally {
+    busy = false;
+    document.querySelector("main").inert = false;
+    $("online").disabled = false;
+    if ($("push")) $("push").disabled = false;
+  }
+}

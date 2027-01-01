@@ -579,3 +579,71 @@ progress::-webkit-progress-value {
     max-width: 100%;
   }
 }
+[hidden] {
+  display: none !important;
+}
+.event,
+#editor p {
+  white-space: pre-wrap;
+}
+#editor {
+  width: min(530px, 95vw);
+  border-radius: 5px;
+  box-shadow: 0 18px 80px #07161077;
+}
+#editor:not(.holographic) {
+  background: var(--paper);
+  color-scheme: light;
+  --ink: inherit;
+  --fill: inherit;
+  --fine: inherit;
+  --light: inherit;
+  --rule: inherit;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+#editor:not(.holographic) h2 {
+  font: bold 25px Georgia;
+}
+#editor label {
+  margin: 15px 0;
+}
+#editor .row label {
+  margin: 0;
+}
+#editor label :is(input, textarea, select) {
+  font: 16px/1.45 system-ui;
+  border: 1px solid var(--rule);
+  padding: 10px;
+  border-radius: 4px;
+  background: #80858010;
+}
+#editor textarea {
+  min-height: 130px;
+  max-height: 45dvh;
+}
+#editor textarea[name="story"] {
+  min-height: min(230px, 35dvh);
+}
+#editor .actions {
+  margin-top: 22px;
+  justify-content: flex-end;
+}
+#editor button:not(.primary) {
+  color: var(--ink);
+}
+#editor button.danger {
+  color: #fff;
+  background: #983d31;
+  border-color: #983d31;
+}
+#removeSheet {
+  color: #ffc4b6;
+}
+#roster {
+  max-width: min(100%, 230px);
+}
+#editor :is(textarea, input)::placeholder {
+  color: var(--fine);
+  opacity: 0.8;
+}

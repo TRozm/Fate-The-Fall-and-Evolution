@@ -21,3 +21,8 @@ create policy add_self on public.sheets for insert to authenticated with check
  (owner_id=auth.uid() and exists(select from public.party where id=auth.uid()));
 create policy edit_party on public.sheets for update to authenticated using
  (owner_id=auth.uid() or exists(select from public.party where dm));
+
+-- Existing campaigns can run just these two statements once.
+grant delete on public.sheets to authenticated;
+create policy delete_sheet on public.sheets for delete to authenticated using
+ (owner_id=auth.uid() or exists(select from public.party where dm));
